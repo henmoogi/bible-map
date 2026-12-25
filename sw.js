@@ -2,7 +2,7 @@
    저장본을 먼저 보여 주고 뒤에서 새 판을 받아 두므로, 고친 판은 다음에 열 때 나온다.
    파일 목록(ASSETS)을 바꿀 때만 아래 버전 숫자를 올린다. */
 var PREFIX = "bible-app-";
-var CACHE = PREFIX + "v10";
+var CACHE = PREFIX + "v11";
 var ASSETS = ["./", "./index.html", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -30,7 +30,8 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(
     caches.open(CACHE).then(function (c) {
       return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
-        var fresh = fetch(e.request).then(function (res) {
+        // 브라우저가 따로 갖고 있는 옛 파일이 아니라 서버의 지금 판을 확인한다
+        var fresh = fetch(e.request.url, { cache: "no-cache" }).then(function (res) {
           if (res.ok) return c.put(e.request, res.clone()).then(function () { return res; });
           return res;
         });
