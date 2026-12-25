@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a5d8a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="성경">
+<title>성경 (개역한글)</title>
+<meta name="description" content="개역한글 성경을 읽으며 본문 속 지명을 누르면 지도를, 인물을 누르면 가계와 활동 시기를 볼 수 있는 웹앱. 설치와 가입이 없고 한 번 받으면 인터넷 없이도 열립니다.">
+<meta property="og:title" content="성경 (개역한글) - 지명 지도와 인물 설명">
+<meta property="og:description" content="본문 속 지명을 누르면 지도, 인물을 누르면 가계와 활동 시기">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --text:#2b2b2b; --sub:#8a8a8a;
+  --accent:#4a5d8a; --accent-soft:#e8ecf5; --border:#e5e1d8;
+  --hl-yellow:#fff3b0; --hl-green:#d3f2d0; --hl-blue:#d0e6f7; --hl-pink:#fbd8e4;
+  --shadow:0 2px 10px rgba(0,0,0,.06);
+}
+body.dark{
+  --bg:#181a20; --card:#23262f; --text:#e8e8e8; --sub:#9a9a9a;
+  --accent:#8ba3d4; --accent-soft:#2c3448; --border:#33363f;
+  --hl-yellow:#5c5427; --hl-green:#2d4a2b; --hl-blue:#2a4058; --hl-pink:#57323f;
+  --shadow:0 2px 10px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  padding-bottom:calc(60px + env(safe-area-inset-bottom));}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer;padding:0;}
+input{font-family:inherit;}
+.hidden{display:none!important;}
+
+/* header */
+#header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));}
+#header .back{font-size:22px;width:36px;height:36px;border-radius:50%;flex-shrink:0;}
+#header .back:active{background:var(--accent-soft);}
+#hTitle{flex:1;font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fbtn{width:34px;height:34px;border-radius:8px;background:var(--card);border:1px solid var(--border);font-weight:700;font-size:13px;flex-shrink:0;}
+
+.wrap{max-width:640px;margin:0 auto;padding:12px;}
+
+/* home */
+.contCard{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);
+  padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.contCard .info{flex:1;min-width:0;}
+.contCard .t1{font-size:13px;color:var(--sub);margin-bottom:2px;}
+.contCard .t2{font-size:16px;font-weight:700;}
+.contCard .go{background:var(--accent);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;font-weight:600;}
+.tabs{display:flex;gap:8px;margin-bottom:12px;}
+.tabs button{flex:1;padding:10px 0;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:15px;font-weight:600;color:var(--sub);}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.bookGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;}
+.bookGrid button{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 4px;
+  font-size:14px;font-weight:600;box-shadow:var(--shadow);}
+.bookGrid button:active{background:var(--accent-soft);}
+.bookGrid .ch{display:block;font-size:11px;color:var(--sub);font-weight:400;margin-top:3px;}
+
+/* chapter grid */
+.chGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;}
+.chGrid button{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 0;font-size:16px;font-weight:600;box-shadow:var(--shadow);}
+.chGrid button:active{background:var(--accent-soft);}
+
+/* reader */
+#verses{font-size:17px;line-height:1.85;}
+.verse{margin:0 0 10px;padding:4px 8px;border-radius:8px;transition:background .15s;}
+.verse .vn{color:var(--accent);font-size:.72em;font-weight:700;vertical-align:super;margin-right:5px;}
+.verse.selected{outline:2px solid var(--accent);}
+.verse .bkm{font-size:.8em;margin-left:4px;}
+.hl-yellow{background:var(--hl-yellow);} .hl-green{background:var(--hl-green);}
+.hl-blue{background:var(--hl-blue);} .hl-pink{background:var(--hl-pink);}
+.verse .place{text-decoration:underline dotted var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;}
+.verse .place:active{background:var(--accent-soft);border-radius:3px;}
+.verse .person{text-decoration:underline dotted #b06a2c;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;}
+body.dark .verse .person{text-decoration-color:#d9a441;}
+.verse .person:active{background:var(--accent-soft);border-radius:3px;}
+.chSticky{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:15;
+  background:var(--bg);padding:8px 0 10px;margin:-8px 0 8px;}
+#tabBar{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+#tabBar::-webkit-scrollbar{display:none;}
+.tabChip{display:flex;align-items:center;gap:6px;flex-shrink:0;background:var(--card);
+  border:1px solid var(--border);border-radius:18px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--sub);}
+.tabChip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.tabChip .x{font-size:12px;opacity:.75;padding:0 2px;}
+.tabChip.add{color:var(--accent);font-weight:700;}
+.chTools{display:flex;gap:8px;flex-wrap:wrap;}
+.chTools button{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 14px;
+  font-size:13px;font-weight:600;color:var(--accent);box-shadow:var(--shadow);}
+.chTools button:active{background:var(--accent-soft);}
+.chNav{display:flex;justify-content:space-between;gap:10px;margin:22px 0 10px;}
+.chNav button{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;box-shadow:var(--shadow);}
+.chNav button:disabled{opacity:.35;}
+
+/* action bar */
+#actionBar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:30;
+  display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;
+  background:var(--card);border-top:1px solid var(--border);padding:10px 12px;box-shadow:0 -4px 14px rgba(0,0,0,.12);}
+#actionBar .dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);}
+#actionBar .dot.y{background:#ffe066;} #actionBar .dot.g{background:#8ce99a;}
+#actionBar .dot.b{background:#74c0fc;} #actionBar .dot.p{background:#faa2c1;}
+#actionBar .dot.x{background:var(--card);position:relative;}
+#actionBar .dot.x::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);}
+#actionBar .ab{padding:7px 12px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;}
+
+/* search */
+.searchBox{display:flex;gap:8px;margin-bottom:10px;}
+.searchBox input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:16px;outline:none;}
+.searchBox button{background:var(--accent);color:#fff;border-radius:12px;padding:0 18px;font-size:15px;font-weight:600;}
+.seg{display:flex;gap:6px;margin-bottom:12px;}
+.seg button{flex:1;padding:8px 0;border-radius:8px;background:var(--card);border:1px solid var(--border);font-size:13px;color:var(--sub);font-weight:600;}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+#searchInfo{font-size:13px;color:var(--sub);margin-bottom:10px;}
+.resItem,.bkItem{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);}
+.resItem .ref,.bkItem .ref{font-size:13px;color:var(--accent);font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;}
+.resItem .txt,.bkItem .txt{font-size:15px;line-height:1.65;}
+.resItem mark{background:var(--hl-yellow);color:inherit;border-radius:3px;padding:0 1px;}
+.bkItem .del{color:var(--sub);font-size:16px;padding:2px 6px;}
+.empty{text-align:center;color:var(--sub);padding:40px 0;font-size:14px;}
+
+/* bottom nav */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;background:var(--card);
+  border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);}
+#nav button{flex:1;padding:9px 0 7px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;}
+#nav button .ic{font-size:20px;line-height:1;}
+#nav button.on{color:var(--accent);font-weight:700;}
+
+/* download */
+#loadView{padding:40px 24px;text-align:center;}
+#loadView h1{font-size:22px;margin:18px 0 8px;}
+#loadView p{color:var(--sub);font-size:14px;line-height:1.7;}
+#dlBtn{background:var(--accent);color:#fff;border-radius:14px;padding:14px 28px;font-size:16px;font-weight:700;margin-top:18px;}
+#prog{height:10px;background:var(--accent-soft);border-radius:5px;overflow:hidden;margin:22px 0 8px;}
+#progBar{height:100%;width:0%;background:var(--accent);transition:width .2s;}
+#dlStatus{font-size:13px;color:var(--sub);}
+
+/* settings modal */
+#dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;}
+#settings{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:18px 18px 0 0;
+  padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;}
+#settings h2{margin:0 0 16px;font-size:17px;}
+.setRow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;}
+.setRow:last-child{border-bottom:none;}
+.setRow .lbl{font-size:15px;font-weight:600;}
+.setRow .desc{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.5;}
+.setRow .ctl{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.setRow select{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;}
+.setRow .sbtn{padding:9px 14px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;}
+/* 캡쳐 모달 */
+#capDim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;}
+#capModal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:51;
+  background:var(--card);border-radius:16px;padding:16px;width:min(92vw,480px);
+  max-height:86vh;display:flex;flex-direction:column;}
+#capModal h2{margin:0 0 10px;font-size:16px;}
+#capPreviewBox{flex:1;min-height:0;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--bg);}
+#capPreviewBox img{display:block;width:100%;height:auto;margin-bottom:8px;}
+#capPreviewBox img:last-child{margin-bottom:0;}
+.capHint{font-size:12px;color:var(--sub);margin:8px 2px;}
+.capBtns{display:flex;gap:8px;flex-wrap:wrap;}
+.capBtns button{flex:1;min-width:70px;padding:11px 0;border-radius:10px;background:var(--accent-soft);
+  color:var(--accent);font-size:14px;font-weight:700;}
+.capBtns #capClose{background:var(--bg);color:var(--sub);border:1px solid var(--border);}
+/* 지명 모달 */
+#geoDim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;}
+#geoModal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:51;
+  background:var(--card);border-radius:16px;padding:16px;width:min(92vw,480px);
+  max-height:86vh;display:flex;flex-direction:column;}
+#geoModal h2{margin:0 0 10px;font-size:16px;}
+#geoList{flex:1;min-height:0;overflow:auto;}
+.geoItem{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);}
+.geoItem:last-child{border-bottom:none;}
+.geoItem .gi{flex:1;min-width:0;}
+.geoItem .gn{font-size:15px;font-weight:700;}
+.geoItem .gs{font-size:12px;color:var(--sub);margin-top:2px;line-height:1.5;}
+.geoItem .gmap{flex-shrink:0;background:var(--accent-soft);color:var(--accent);border-radius:9px;
+  padding:9px 12px;font-size:13px;font-weight:700;text-decoration:none;}
+/* 지명 팝업 (본문에서 지명 탭 시) */
+#placeDim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:52;}
+#placeModal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:53;
+  background:var(--card);border-radius:16px;padding:18px;width:min(86vw,360px);}
+#placeModal h2{margin:0 0 8px;font-size:19px;}
+#placeModal .gs{font-size:14px;color:var(--sub);line-height:1.6;margin-bottom:14px;}
+#placeModal .capBtns a{flex:1;text-align:center;text-decoration:none;padding:11px 0;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;}
+/* 인물 팝업 (본문에서 인물 탭 시) */
+#personDim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:52;}
+#personModal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:53;
+  background:var(--card);border-radius:16px;padding:18px;width:min(88vw,380px);max-height:86vh;overflow:auto;}
+#personModal h2{margin:0 0 12px;font-size:18px;}
+#personModal .prow{font-size:14px;line-height:1.6;margin-bottom:8px;color:var(--text);}
+#personModal .prow b{display:inline-block;min-width:60px;color:var(--sub);font-weight:600;margin-right:6px;vertical-align:top;}
+#personModal .pamb{font-size:12.5px;color:var(--sub);background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.5;}
+#personModal .capBtns{margin-top:14px;}
+/* 자료실 모달 (가계도·제자 등) */
+#refDim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;}
+#refModal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:51;
+  background:var(--card);border-radius:16px;padding:16px;width:min(94vw,560px);max-height:88vh;display:flex;flex-direction:column;}
+#refModal h2{margin:0 0 4px;font-size:17px;}
+#refIntro{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.5;}
+#refList{flex:1;min-height:0;overflow:auto;}
+#refModal .capBtns{margin-top:12px;}
+.refItem{border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;background:var(--bg);}
+.refHead{display:flex;align-items:center;gap:8px;padding:13px 14px;cursor:pointer;}
+.refHead .rt{flex:1;min-width:0;}
+.refHead .rtt{font-size:15px;font-weight:700;}
+.refHead .rts{font-size:12px;color:var(--sub);margin-top:2px;}
+.refHead .rarr{color:var(--sub);font-size:12px;transition:transform .2s;flex-shrink:0;}
+.refItem.open .refHead .rarr{transform:rotate(180deg);}
+.refBody{display:none;padding:2px 14px 14px;font-size:14px;line-height:1.7;}
+.refItem.open .refBody{display:block;}
+.refBody .note{font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.55;}
+.refBody b{color:var(--text);}
+.refBody ol.line{margin:0;padding-left:20px;} .refBody ol.line li{margin-bottom:5px;}
+.refBody ul.ft{margin:0;padding-left:2px;list-style:none;}
+.refBody ul.ft ul{margin:2px 0 2px 0;padding-left:15px;list-style:none;border-left:2px solid var(--accent-soft);}
+.refBody ul.ft li{margin:3px 0;}
+.refBody .rrow{padding:9px 0;border-bottom:1px solid var(--border);}
+.refBody .rrow:last-child{border-bottom:none;}
+.refBody .rn{font-weight:700;}
+.refBody .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin:0 2px;vertical-align:middle;white-space:nowrap;}
+.refBody .b-bible{background:var(--accent-soft);color:var(--accent);}
+.refBody .b-trad{background:#f0e2cf;color:#8a5a1f;}
+body.dark .refBody .b-trad{background:#4a3a22;color:#e0b878;}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:60;
+  background:rgba(30,30,30,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:85%;text-align:center;}
+</style>
+<script id="embeddedData" type="application/json">null</script>
+</head>
+<body>
+
+<!-- 다운로드 화면 -->
+<div id="loadView" class="hidden">
+  <div style="font-size:56px;margin-top:30px;">📖</div>
+  <h1>성경 (개역한글)</h1>
+  <p>처음 한 번만 성경 본문 데이터를 내려받습니다.<br>(약 5MB, 인터넷 연결 필요)<br>이후에는 이 기기에 저장되어 바로 열립니다.</p>
+  <button id="dlBtn">성경 데이터 내려받기</button>
+  <div id="prog" class="hidden"><div id="progBar"></div></div>
+  <div id="dlStatus"></div>
+</div>
+
+<!-- 앱 본체 -->
+<div id="app" class="hidden">
+  <div id="header">
+    <button class="back hidden" id="backBtn">‹</button>
+    <div id="hTitle">성경 (개역한글)</div>
+    <button class="fbtn" id="fMinus">가−</button>
+    <button class="fbtn" id="fPlus">가＋</button>
+  </div>
+
+  <div class="wrap">
+    <!-- 홈: 책 선택 -->
+    <div id="homeView">
+      <div class="contCard hidden" id="contCard">
+        <div class="info">
+          <div class="t1">이어서 읽기</div>
+          <div class="t2" id="contRef"></div>
+        </div>
+        <button class="go" id="contGo">열기</button>
+      </div>
+      <div class="tabs">
+        <button id="tabOT" class="on">구약</button>
+        <button id="tabNT">신약</button>
+      </div>
+      <div class="bookGrid" id="bookGrid"></div>
+    </div>
+
+    <!-- 장 선택 -->
+    <div id="chapterView" class="hidden">
+      <div class="chGrid" id="chGrid"></div>
+    </div>
+
+    <!-- 본문 -->
+    <div id="readerView" class="hidden">
+      <div class="chSticky">
+        <div id="tabBar"></div>
+        <div class="chTools">
+          <button id="copyCh">📋 텍스트 복사</button>
+          <button id="capCh">🖼️ 이미지 캡쳐</button>
+          <button id="geoCh">🗺️ 지명</button>
+          <button id="refCh">📚 자료</button>
+        </div>
+      </div>
+      <div id="verses"></div>
+      <div class="chNav">
+        <button id="prevCh">‹ 이전 장</button>
+        <button id="nextCh">다음 장 ›</button>
+      </div>
+    </div>
+
+    <!-- 검색 -->
+    <div id="searchView" class="hidden">
+      <div class="searchBox">
+        <input id="sInput" type="search" placeholder="단어 또는 구절 검색 (2자 이상)" enterkeyhint="search">
+        <button id="sBtn">검색</button>
+      </div>
+      <div class="seg">
+        <button data-scope="all" class="on">전체</button>
+        <button data-scope="ot">구약</button>
+        <button data-scope="nt">신약</button>
+      </div>
+      <div id="searchInfo"></div>
+      <div id="sResults"></div>
+    </div>
+
+    <!-- 북마크 -->
+    <div id="bookmarkView" class="hidden">
+      <div id="bkList"></div>
+    </div>
+  </div>
+
+  <!-- 선택 액션바 -->
+  <div id="actionBar" class="hidden">
+    <button class="dot y" data-hl="yellow" aria-label="노랑 형광펜"></button>
+    <button class="dot g" data-hl="green" aria-label="초록 형광펜"></button>
+    <button class="dot b" data-hl="blue" aria-label="파랑 형광펜"></button>
+    <button class="dot p" data-hl="pink" aria-label="분홍 형광펜"></button>
+    <button class="dot x" data-hl="" aria-label="형광펜 지우기"></button>
+    <button class="ab" id="abBkm">🔖 북마크</button>
+    <button class="ab" id="abCopy">복사</button>
+    <button class="ab" id="abCancel">취소</button>
+  </div>
+
+  <!-- 하단 내비 -->
+  <div id="nav">
+    <button data-nav="bible" class="on"><span class="ic">📖</span>성경</button>
+    <button data-nav="search"><span class="ic">🔍</span>검색</button>
+    <button data-nav="bookmark"><span class="ic">🔖</span>북마크</button>
+    <button data-nav="settings"><span class="ic">⚙️</span>설정</button>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div id="dim" class="hidden"></div>
+<div id="settings" class="hidden">
+  <h2>설정</h2>
+  <div class="setRow">
+    <div><div class="lbl">화면 모드</div></div>
+    <div class="ctl">
+      <select id="themeSel">
+        <option value="system">시스템 설정</option>
+        <option value="light">밝게</option>
+        <option value="dark">어둡게</option>
+      </select>
+    </div>
+  </div>
+  <div class="setRow">
+    <div><div class="lbl">글자 크기</div></div>
+    <div class="ctl">
+      <button class="sbtn" id="setFMinus">작게</button>
+      <span id="fSizeLbl" style="font-size:14px;color:var(--sub);min-width:44px;text-align:center;"></span>
+      <button class="sbtn" id="setFPlus">크게</button>
+    </div>
+  </div>
+  <div class="setRow">
+    <div style="flex:1;">
+      <div class="lbl">본문 속 지명 표시</div>
+      <div class="desc">본문에서 지명에 밑줄을 긋고, 누르면 지도를 볼 수 있습니다.</div>
+    </div>
+    <div class="ctl">
+      <select id="placeSel">
+        <option value="on">표시</option>
+        <option value="off">숨김</option>
+      </select>
+    </div>
+  </div>
+  <div class="setRow">
+    <div style="flex:1;">
+      <div class="lbl">본문 속 인물 표시</div>
+      <div class="desc">성경 인물에 밑줄(주황)을 긋고, 누르면 가계·활동시기·특기를 볼 수 있습니다.</div>
+    </div>
+    <div class="ctl">
+      <select id="personSel">
+        <option value="on">표시</option>
+        <option value="off">숨김</option>
+      </select>
+    </div>
+  </div>
+  <div class="setRow">
+    <div style="flex:1;">
+      <div class="lbl">오프라인 파일로 저장</div>
+      <div class="desc">성경 본문이 내장된 HTML 파일을 만들어 저장합니다. 이 파일은 인터넷 없이 어디서든 열 수 있습니다.</div>
+    </div>
+    <div class="ctl"><button class="sbtn" id="exportBtn">저장</button></div>
+  </div>
+  <div class="setRow">
+    <div style="flex:1;">
+      <div class="lbl">데이터 초기화</div>
+      <div class="desc">내려받은 성경 데이터를 삭제합니다. (북마크는 유지)</div>
+    </div>
+    <div class="ctl"><button class="sbtn" id="resetBtn">삭제</button></div>
+  </div>
+  <div class="setRow">
+    <div class="desc" style="width:100%;">본문: 성경전서 개역한글판(대한성서공회, 1961년 발행). 저작재산권 보호기간이 끝난 번역본입니다.</div>
+  </div>
+</div>
+
+<!-- 이미지 캡쳐 미리보기 -->
+<div id="capDim" class="hidden"></div>
+<div id="capModal" class="hidden">
+  <h2 id="capTitle">이미지 캡쳐</h2>
+  <div id="capPreviewBox"></div>
+  <div class="capHint">이미지를 길게 눌러 직접 복사할 수도 있습니다.</div>
+  <div class="capBtns">
+    <button id="capCopy">📋 복사</button>
+    <button id="capShare">📤 공유</button>
+    <button id="capSave">💾 저장</button>
+    <button id="capClose">닫기</button>
+  </div>
+</div>
+
+<!-- 지명 지도 -->
+<div id="geoDim" class="hidden"></div>
+<div id="geoModal" class="hidden">
+  <h2 id="geoTitle">지명</h2>
+  <div id="geoList"></div>
+  <div class="capHint">위치는 대략적인 추정값입니다. 지도는 인터넷 연결 시 열립니다.</div>
+  <div class="capBtns"><button id="geoClose">닫기</button></div>
+</div>
+
+<!-- 지명 팝업 (본문 밑줄 탭 시) -->
+<div id="placeDim" class="hidden"></div>
+<div id="placeModal" class="hidden">
+  <h2 id="placeTitle">지명</h2>
+  <div class="gs" id="placeBody"></div>
+  <div class="capBtns">
+    <a id="placeMap" target="_blank" rel="noopener" href="#">🗺️ 지도 열기</a>
+    <button id="placeClose">닫기</button>
+  </div>
+</div>
+
+<!-- 인물 팝업 (본문 밑줄 탭 시) -->
+<div id="personDim" class="hidden"></div>
+<div id="personModal" class="hidden">
+  <h2 id="personTitle">인물</h2>
+  <div id="personBody"></div>
+  <div class="capBtns"><button id="personClose">닫기</button></div>
+</div>
+
+<!-- 자료실 (가계도·제자 등) -->
+<div id="refDim" class="hidden"></div>
+<div id="refModal" class="hidden">
+  <h2>📚 성경 자료실</h2>
+  <div id="refIntro">가계도와 인물 자료입니다. 제목을 누르면 펼쳐집니다. (성경 기록과 후대 전승을 구분해 표시)</div>
+  <div id="refList"></div>
+  <div class="capBtns"><button id="refClose">닫기</button></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 데이터 ================= */
+var BOOKS=[
+["창세기","창",50],["출애굽기","출",40],["레위기","레",27],["민수기","민",36],["신명기","신",34],
+["여호수아","수",24],["사사기","삿",21],["룻기","룻",4],["사무엘상","삼상",31],["사무엘하","삼하",24],
+["열왕기상","왕상",22],["열왕기하","왕하",25],["역대상","대상",29],["역대하","대하",36],["에스라","스",10],
+["느헤미야","느",13],["에스더","에",10],["욥기","욥",42],["시편","시",150],["잠언","잠",31],
+["전도서","전",12],["아가","아",8],["이사야","사",66],["예레미야","렘",52],["예레미야애가","애",5],
+["에스겔","겔",48],["다니엘","단",12],["호세아","호",14],["요엘","욜",3],["아모스","암",9],
+["오바댜","옵",1],["요나","욘",4],["미가","미",7],["나훔","나",3],["하박국","합",3],
+["스바냐","습",3],["학개","학",2],["스가랴","슥",14],["말라기","말",4],
+["마태복음","마",28],["마가복음","막",16],["누가복음","눅",24],["요한복음","요",21],["사도행전","행",28],
+["로마서","롬",16],["고린도전서","고전",16],["고린도후서","고후",13],["갈라디아서","갈",6],["에베소서","엡",6],
+["빌립보서","빌",4],["골로새서","골",4],["데살로니가전서","살전",5],["데살로니가후서","살후",3],
+["디모데전서","딤전",6],["디모데후서","딤후",4],["디도서","딛",3],["빌레몬서","몬",1],["히브리서","히",13],
+["야고보서","약",5],["베드로전서","벧전",5],["베드로후서","벧후",3],["요한일서","요일",5],
+["요한이서","요이",1],["요한삼서","요삼",1],["유다서","유",1],["요한계시록","계",22]
+];
+// 원본 저장소가 2026-09-24 파일 이름을 바꿔(ko_ko.json → ko_krv.json) 받기가 끊긴 적이 있어 고정 버전으로 받는다.
+var DATA_VER="df0860fe0921b5b899d1b554041900ab072cd4c4";
+var DATA_URLS=[
+"https://cdn.jsdelivr.net/gh/thiagobodruk/bible@"+DATA_VER+"/json/ko_krv.json",
+"https://raw.githubusercontent.com/thiagobodruk/bible/"+DATA_VER+"/json/ko_krv.json"
+];
+var BIBLE=null;           // [book][chapter][verse] => string
+var state={view:"home",tab:0,book:0,ch:0,scope:"all",sel:{}};
+
+/* ================= 읽기 탭 ================= */
+var TAB_MAX=8;
+var tabs=[],curTab=0,pendingNewTab=false;
+function tabsInit(){
+  var t=load("tabs",null);
+  tabs=(Array.isArray(t)?t:[]).filter(function(x){
+    return x&&typeof x.b==="number"&&x.b>=0&&x.b<66&&typeof x.c==="number"&&x.c>=0;
+  });
+  if(tabs.length===0)tabs=[{b:0,c:0}];
+  curTab=Math.min(Math.max(load("curTab",0),0),tabs.length-1);
+}
+function tabsSave(){store("tabs",tabs);store("curTab",curTab);}
+function renderTabBar(){
+  var bar=$("tabBar");if(!bar)return;
+  bar.innerHTML="";
+  tabs.forEach(function(t,i){
+    var chip=document.createElement("button");
+    chip.className="tabChip"+(i===curTab?" on":"");
+    chip.innerHTML="<span>"+esc(BOOKS[t.b][1]+" "+(t.c+1))+"</span>"+
+      (tabs.length>1?'<span class="x">✕</span>':"");
+    chip.onclick=function(ev){
+      if(ev.target.classList&&ev.target.classList.contains("x")){closeTab(i);return;}
+      switchTab(i);
+    };
+    bar.appendChild(chip);
+  });
+  var add=document.createElement("button");
+  add.className="tabChip add";add.textContent="＋ 새 탭";
+  add.onclick=addTab;
+  bar.appendChild(add);
+}
+function switchTab(i){
+  if(i===curTab)return;
+  curTab=i;pendingNewTab=false;
+  state.book=tabs[i].b;state.ch=tabs[i].c;
+  tabsSave();show("reader");
+}
+function closeTab(i){
+  if(tabs.length<=1)return;
+  tabs.splice(i,1);
+  if(curTab>=tabs.length)curTab=tabs.length-1;
+  else if(i<curTab)curTab--;
+  state.book=tabs[curTab].b;state.ch=tabs[curTab].c;
+  tabsSave();
+  if(state.view==="reader")show("reader");else renderTabBar();
+}
+function addTab(){
+  if(tabs.length>=TAB_MAX){toast("탭은 최대 "+TAB_MAX+"개까지 열 수 있습니다");return;}
+  pendingNewTab=true;
+  show("home");
+  toast("새 탭에서 읽을 책과 장을 선택하세요");
+}
+
+/* ================= 유틸 ================= */
+function $(id){return document.getElementById(id);}
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.opacity=1;
+  clearTimeout(t._tm);t._tm=setTimeout(function(){t.style.opacity=0;},1800);}
+function store(k,v){try{localStorage.setItem("bible_"+k,JSON.stringify(v));}catch(e){}}
+function load(k,d){try{var v=localStorage.getItem("bible_"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function cleanVerse(t){
+  return String(t)
+    .replace(/&#x27;|&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&")
+    .replace(/`/g,"'")
+    .replace(/\s+([!?;:,.])/g,"$1")
+    .replace(/\(\s+/g,"(").replace(/\s+\)/g,")")
+    .replace(/\s{2,}/g," ").trim();
+}
+function refStr(b,c,v){return BOOKS[b][0]+" "+(c+1)+(v!=null?":"+(v+1):"장");}
+
+/* ================= IndexedDB ================= */
+function idbOpen(){return new Promise(function(res,rej){
+  var rq=indexedDB.open("bibleApp",1);
+  rq.onupgradeneeded=function(){rq.result.createObjectStore("data");};
+  rq.onsuccess=function(){res(rq.result);};
+  rq.onerror=function(){rej(rq.error);};
+});}
+function idbGet(key){return idbOpen().then(function(db){return new Promise(function(res,rej){
+  var rq=db.transaction("data").objectStore("data").get(key);
+  rq.onsuccess=function(){res(rq.result);}; rq.onerror=function(){rej(rq.error);};
+});}).catch(function(){return null;});}
+function idbSet(key,val){return idbOpen().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction("data","readwrite");
+  tx.objectStore("data").put(val,key);
+  tx.oncomplete=function(){res();}; tx.onerror=function(){rej(tx.error);};
+});}).catch(function(){});}
+function idbDel(key){return idbOpen().then(function(db){return new Promise(function(res){
+  var tx=db.transaction("data","readwrite");
+  tx.objectStore("data").delete(key);
+  tx.oncomplete=function(){res();}; tx.onerror=function(){res();};
+});}).catch(function(){});}
+
+/* ================= 데이터 로드 ================= */
+function parseRaw(text){
+  var s=String(text).replace(/^﻿/,"");
+  var arr=JSON.parse(s);
+  if(!Array.isArray(arr)||arr.length!==66) throw new Error("데이터 형식 오류 (66권이 아님)");
+  return arr.map(function(b){return b.chapters;});
+}
+function setBible(chaptersArr){
+  BIBLE=chaptersArr.map(function(chs){return chs.map(function(vs){return vs.map(cleanVerse);});});
+}
+function fetchWithProgress(url,onProg){
+  return fetch(url,{cache:"no-store"}).then(function(res){
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    if(!res.body||!res.body.getReader) return res.text();
+    var reader=res.body.getReader(),chunks=[],got=0;
+    var total=+res.headers.get("Content-Length")||0;
+    function pump(){return reader.read().then(function(r){
+      if(r.done){
+        var buf=new Uint8Array(got),off=0;
+        chunks.forEach(function(c){buf.set(c,off);off+=c.length;});
+        return new TextDecoder("utf-8").decode(buf);
+      }
+      chunks.push(r.value);got+=r.value.length;
+      if(onProg)onProg(got,total);
+      return pump();
+    });}
+    return pump();
+  });
+}
+function startDownload(){
+  var btn=$("dlBtn");btn.disabled=true;btn.textContent="내려받는 중…";
+  $("prog").classList.remove("hidden");
+  var tryUrl=function(i){
+    if(i>=DATA_URLS.length){
+      $("dlStatus").textContent="다운로드에 실패했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
+      btn.disabled=false;btn.textContent="다시 시도";return;
+    }
+    $("dlStatus").textContent="서버 "+(i+1)+"에서 내려받는 중…";
+    fetchWithProgress(DATA_URLS[i],function(got,total){
+      var pct=total?Math.min(100,Math.round(got/total*100)):Math.min(95,Math.round(got/6000000*100));
+      $("progBar").style.width=pct+"%";
+      $("dlStatus").textContent=(got/1048576).toFixed(1)+" MB 수신…";
+    }).then(function(text){
+      var arr=parseRaw(text);
+      setBible(arr);
+      $("progBar").style.width="100%";
+      $("dlStatus").textContent="저장 중…";
+      return idbSet("krv",JSON.stringify(arr.map(function(c){return c;})));
+    }).then(function(){
+      initApp();
+    }).catch(function(e){
+      console.error(e);
+      tryUrl(i+1);
+    });
+  };
+  tryUrl(0);
+}
+
+/* ================= 화면 전환 ================= */
+function show(view){
+  ["homeView","chapterView","readerView","searchView","bookmarkView"].forEach(function(id){
+    $(id).classList.add("hidden");
+  });
+  state.view=view;
+  clearSel();
+  var back=$("backBtn");
+  if(view==="home"){$("homeView").classList.remove("hidden");$("hTitle").textContent="성경 (개역한글)";back.classList.add("hidden");renderBooks();}
+  if(view==="chapter"){$("chapterView").classList.remove("hidden");$("hTitle").textContent=BOOKS[state.book][0];back.classList.remove("hidden");renderChapters();}
+  if(view==="reader"){$("readerView").classList.remove("hidden");$("hTitle").textContent=refStr(state.book,state.ch);back.classList.remove("hidden");renderVerses();}
+  if(view==="search"){$("searchView").classList.remove("hidden");$("hTitle").textContent="검색";back.classList.add("hidden");}
+  if(view==="bookmark"){$("bookmarkView").classList.remove("hidden");$("hTitle").textContent="북마크";back.classList.add("hidden");renderBookmarks();}
+  var navMap={home:"bible",chapter:"bible",reader:"bible",search:"search",bookmark:"bookmark"};
+  document.querySelectorAll("#nav button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.nav===navMap[view]);
+  });
+  window.scrollTo(0,0);
+}
+
+/* ================= 홈 ================= */
+function renderBooks(){
+  var g=$("bookGrid");g.innerHTML="";
+  var from=state.tab===0?0:39, to=state.tab===0?39:66;
+  for(var i=from;i<to;i++){(function(i){
+    var b=document.createElement("button");
+    b.innerHTML=esc(BOOKS[i][0])+'<span class="ch">'+BOOKS[i][2]+"장</span>";
+    b.onclick=function(){state.book=i;show("chapter");};
+    g.appendChild(b);
+  })(i);}
+  var pos=load("pos",null);
+  if(pos&&BIBLE){
+    $("contCard").classList.remove("hidden");
+    $("contRef").textContent=refStr(pos.b,pos.c);
+    $("contGo").onclick=function(){state.book=pos.b;state.ch=pos.c;show("reader");};
+  }
+}
+function renderChapters(){
+  var g=$("chGrid");g.innerHTML="";
+  var n=BIBLE[state.book].length;
+  for(var i=0;i<n;i++){(function(i){
+    var b=document.createElement("button");b.textContent=i+1;
+    b.onclick=function(){
+      state.ch=i;
+      if(pendingNewTab){
+        tabs.push({b:state.book,c:state.ch});curTab=tabs.length-1;pendingNewTab=false;
+      }
+      show("reader");
+    };
+    g.appendChild(b);
+  })(i);}
+}
+
+/* ================= 본문 ================= */
+function keyOf(b,c,v){return b+":"+c+":"+v;}
+function renderVerses(){
+  var box=$("verses");box.innerHTML="";
+  var vs=BIBLE[state.book][state.ch]||[];
+  var hl=load("hl",{}), bkm=load("bkm",[]);
+  var bset={};bkm.forEach(function(x){bset[keyOf(x.b,x.c,x.v)]=1;});
+  vs.forEach(function(t,i){
+    var p=document.createElement("p");
+    var k=keyOf(state.book,state.ch,i);
+    p.className="verse"+(hl[k]?" hl-"+hl[k]:"");
+    p.dataset.v=i;
+    p.innerHTML='<span class="vn">'+(i+1)+"</span>"+annotateMarks(t,state.book,state.ch,i)+(bset[k]?'<span class="bkm">🔖</span>':"");
+    p.onclick=function(ev){
+      var tg=ev&&ev.target;
+      if(tg&&tg.classList){
+        if(tg.classList.contains("place")){openPlacePopup(tg.getAttribute("data-place"));return;}
+        if(tg.classList.contains("person")){openPersonPopup(tg.getAttribute("data-person"));return;}
+      }
+      toggleSel(i,p);
+    };
+    box.appendChild(p);
+  });
+  $("prevCh").disabled=(state.book===0&&state.ch===0);
+  $("nextCh").disabled=(state.book===65&&state.ch===BIBLE[65].length-1);
+  store("pos",{b:state.book,c:state.ch});
+  // 현재 탭 위치 동기화
+  tabs[curTab]={b:state.book,c:state.ch};
+  pendingNewTab=false;
+  tabsSave();renderTabBar();
+}
+function moveCh(dir){
+  var b=state.book,c=state.ch+dir;
+  if(c<0){if(b===0)return;b--;c=BIBLE[b].length-1;}
+  else if(c>=BIBLE[b].length){if(b===65)return;b++;c=0;}
+  state.book=b;state.ch=c;show("reader");
+}
+
+/* ================= 선택/액션 ================= */
+function toggleSel(v,el){
+  var k=String(v);
+  if(state.sel[k]){delete state.sel[k];el.classList.remove("selected");}
+  else{state.sel[k]=1;el.classList.add("selected");}
+  $("actionBar").classList.toggle("hidden",Object.keys(state.sel).length===0);
+}
+function clearSel(){
+  state.sel={};
+  document.querySelectorAll(".verse.selected").forEach(function(e){e.classList.remove("selected");});
+  $("actionBar").classList.add("hidden");
+}
+function selVerses(){return Object.keys(state.sel).map(Number).sort(function(a,b){return a-b;});}
+function applyHl(color){
+  var hl=load("hl",{});
+  selVerses().forEach(function(v){
+    var k=keyOf(state.book,state.ch,v);
+    if(color)hl[k]=color;else delete hl[k];
+  });
+  store("hl",hl);renderVerses();clearSel();
+  toast(color?"형광펜을 칠했습니다":"형광펜을 지웠습니다");
+}
+function toggleBkm(){
+  var bkm=load("bkm",[]);
+  var vs=selVerses();
+  var allIn=vs.every(function(v){return bkm.some(function(x){return x.b===state.book&&x.c===state.ch&&x.v===v;});});
+  if(allIn){
+    bkm=bkm.filter(function(x){return !(x.b===state.book&&x.c===state.ch&&vs.indexOf(x.v)>=0);});
+    toast("북마크를 해제했습니다");
+  }else{
+    vs.forEach(function(v){
+      if(!bkm.some(function(x){return x.b===state.book&&x.c===state.ch&&x.v===v;}))
+        bkm.push({b:state.book,c:state.ch,v:v,t:Date.now()});
+    });
+    toast("북마크에 추가했습니다");
+  }
+  store("bkm",bkm);renderVerses();clearSel();
+}
+function copySel(){
+  var vs=selVerses();
+  var lines=vs.map(function(v){return BIBLE[state.book][state.ch][v]+" ("+BOOKS[state.book][0]+" "+(state.ch+1)+":"+(v+1)+")";});
+  var text=lines.join("\n");
+  function done(){toast("복사되었습니다");clearSel();}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text);done();});
+  }else{fallbackCopy(text);done();}
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");ta.value=text;
+  ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);
+}
+
+/* ================= 장 전체 복사/캡쳐 ================= */
+function chapterText(){
+  var vs=BIBLE[state.book][state.ch];
+  var lines=[refStr(state.book,state.ch)+" (개역한글)",""];
+  vs.forEach(function(t,i){lines.push((i+1)+" "+t);});
+  return lines.join("\n");
+}
+function copyChapter(){
+  var text=chapterText();
+  function done(){toast(refStr(state.book,state.ch)+" 본문이 복사되었습니다");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text);done();});
+  }else{fallbackCopy(text);done();}
+}
+var capBlobs=[];
+function renderChapterCanvases(){
+  var W=1080,PAD=64,SCALE=2,MAXH=14000;
+  var themeDark=document.body.classList.contains("dark");
+  var col={bg:themeDark?"#1d1f26":"#fdfcf8",text:themeDark?"#e8e8e8":"#2b2b2b",
+    num:themeDark?"#8ba3d4":"#4a5d8a",sub:themeDark?"#9a9a9a":"#8a8a8a",
+    line:themeDark?"#33363f":"#e5e1d8"};
+  var fBody=(load("font",17)+1)*SCALE, fNum=Math.round(fBody*.62), fTitle=Math.round(fBody*1.25);
+  var LH=Math.round(fBody*1.72), maxW=W-PAD*2;
+  var fam="'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+  var vs=BIBLE[state.book][state.ch];
+
+  var m=document.createElement("canvas").getContext("2d");
+  function wrap(text,font,width){
+    m.font=font;
+    var lines=[],cur="";
+    var tokens=text.split(/(\s+)/);
+    tokens.forEach(function(tok){
+      if(!tok)return;
+      if(m.measureText(cur+tok).width<=width){cur+=tok;return;}
+      // 토큰 단위로 안 들어가면 글자 단위로 쪼갬 (한글)
+      for(var i=0;i<tok.length;i++){
+        var ch=tok.charAt(i);
+        if(m.measureText(cur+ch).width<=width)cur+=ch;
+        else{lines.push(cur.replace(/^\s+/,""));cur=ch;}
+      }
+    });
+    if(cur.trim()!=="")lines.push(cur.replace(/^\s+/,""));
+    return lines;
+  }
+  var bodyFont=fBody+"px "+fam;
+  m.font="700 "+fNum+"px "+fam;
+  var numW=Math.ceil(m.measureText("999").width)+Math.round(fNum*.6);
+
+  // 1차: 절별 줄 나눔 및 높이 계산
+  var blocks=vs.map(function(t){return wrap(t,bodyFont,maxW-numW);});
+  var gap=Math.round(LH*.32);
+  var headH=PAD+fTitle+Math.round(LH*1.4);   // 제목 영역
+  var footH=Math.round(LH*1.2)+PAD;          // 푸터 영역
+  // 절 블록을 페이지로 분배 (한 페이지 최대 MAXH)
+  var pages=[],cur=[],curH=headH;
+  blocks.forEach(function(ls,vi){
+    var bh=ls.length*LH+gap;
+    if(cur.length>0&&curH+bh+footH>MAXH){pages.push(cur);cur=[];curH=headH;}
+    cur.push({vi:vi,ls:ls,h:bh});curH+=bh;
+  });
+  if(cur.length>0)pages.push(cur);
+
+  return pages.map(function(page,pi){
+    var H=headH+footH;
+    page.forEach(function(b){H+=b.h;});
+    var canvas=document.createElement("canvas");
+    canvas.width=W;canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,H);
+    ctx.textBaseline="alphabetic";
+    // 제목
+    var title=refStr(state.book,state.ch)+(pages.length>1?" ("+(pi+1)+"/"+pages.length+")":"");
+    var y=PAD+fTitle;
+    ctx.fillStyle=col.text;ctx.font="700 "+fTitle+"px "+fam;
+    ctx.fillText(title,PAD,y);
+    y+=Math.round(LH*.5);
+    ctx.strokeStyle=col.line;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(PAD,y);ctx.lineTo(W-PAD,y);ctx.stroke();
+    y+=Math.round(LH*.9);
+    // 본문
+    page.forEach(function(b){
+      ctx.fillStyle=col.num;ctx.font="700 "+fNum+"px "+fam;
+      ctx.fillText(String(b.vi+1),PAD,y-Math.round(fBody*.25));
+      ctx.fillStyle=col.text;ctx.font=bodyFont;
+      b.ls.forEach(function(line){
+        ctx.fillText(line,PAD+numW,y);
+        y+=LH;
+      });
+      y+=gap;
+    });
+    // 푸터
+    ctx.fillStyle=col.sub;ctx.font=Math.round(fNum*.9)+"px "+fam;
+    ctx.fillText("개역한글판",PAD,H-Math.round(PAD*.55));
+    return canvas;
+  });
+}
+function captureChapter(){
+  var canvases;
+  try{canvases=renderChapterCanvases();}
+  catch(e){console.error(e);toast("이미지 생성에 실패했습니다");return;}
+  var box=$("capPreviewBox");box.innerHTML="";
+  capBlobs=new Array(canvases.length).fill(null);
+  canvases.forEach(function(cv,i){
+    var img=document.createElement("img");
+    img.alt="캡쳐 미리보기 "+(i+1);
+    img.src=cv.toDataURL("image/png");
+    box.appendChild(img);
+    cv.toBlob(function(b){capBlobs[i]=b;},"image/png");
+  });
+  $("capTitle").textContent=refStr(state.book,state.ch)+" 이미지 캡쳐"+
+    (canvases.length>1?" - "+canvases.length+"장으로 나뉨":"");
+  $("capShare").classList.toggle("hidden",!(navigator.share));
+  $("capDim").classList.remove("hidden");
+  $("capModal").classList.remove("hidden");
+}
+function capFileName(i){
+  var base=BOOKS[state.book][0]+"_"+(state.ch+1)+"장";
+  return capBlobs.length>1?base+"_"+(i+1)+".png":base+".png";
+}
+function capReady(){
+  if(capBlobs.length===0||capBlobs.some(function(b){return !b;})){
+    toast("이미지 준비 중입니다. 잠시 후 다시 눌러주세요");return false;
+  }
+  return true;
+}
+function capCopyImg(){
+  if(!capReady())return;
+  if(navigator.clipboard&&window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({"image/png":capBlobs[0]})])
+      .then(function(){
+        toast(capBlobs.length>1?
+          "1/"+capBlobs.length+" 이미지가 복사되었습니다. 전체는 저장 또는 공유를 이용하세요":
+          "이미지가 복사되었습니다. 다른 앱에 붙여넣기 하세요");
+      })
+      .catch(function(){toast("복사가 지원되지 않습니다. 이미지를 길게 눌러 복사하거나 공유/저장을 이용하세요");});
+  }else{
+    toast("이 브라우저는 이미지 복사를 지원하지 않습니다. 공유 또는 저장을 이용하세요");
+  }
+}
+function capShareImg(){
+  if(!capReady())return;
+  var files=capBlobs.map(function(b,i){return new File([b],capFileName(i),{type:"image/png"});});
+  if(navigator.canShare&&navigator.canShare({files:files})){
+    navigator.share({files:files,title:refStr(state.book,state.ch)}).catch(function(){});
+  }else if(navigator.share){
+    navigator.share({title:refStr(state.book,state.ch),text:chapterText()}).catch(function(){});
+  }else{toast("공유가 지원되지 않는 환경입니다");}
+}
+function capSaveImg(){
+  if(!capReady())return;
+  capBlobs.forEach(function(b,i){
+    setTimeout(function(){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(b);
+      a.download=capFileName(i);
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+    },i*400);
+  });
+  toast("이미지가 저장(다운로드)되었습니다");
+}
+function capCloseModal(){
+  $("capDim").classList.add("hidden");
+  $("capModal").classList.add("hidden");
+  $("capPreviewBox").innerHTML="";capBlobs=[];
+}
+
+/* ================= 지명 지도 ================= */
+// [한글 지명, 위도, 경도, 현대 위치] - 대략적 좌표
+var GEO_ORIGIN=[31.778,35.235]; // 예루살렘 기준
+var MAP_ZOOM=8; // 지도 첫 화면 축척(숫자 작을수록 더 넓게) - 전체 위치 가늠용
+function mapUrl(lat,lon){return "https://www.google.com/maps/place/"+lat+","+lon+"/@"+lat+","+lon+","+MAP_ZOOM+"z";}
+var PLACES=[
+["예루살렘",31.78,35.23,"이스라엘"],["살렘",31.78,35.23,"예루살렘의 옛 이름"],
+["시온",31.77,35.23,"예루살렘 성산"],["감람산",31.78,35.24,"예루살렘 동편"],
+["겟세마네",31.78,35.24,"감람산 기슭"],["골고다",31.78,35.23,"예루살렘 성 밖"],
+["베다니",31.77,35.26,"팔레스타인"],["벳바게",31.78,35.25,"감람산 부근"],
+["베들레헴",31.70,35.20,"팔레스타인"],["헤브론",31.53,35.10,"팔레스타인"],
+["브엘세바",31.24,34.84,"이스라엘 남부"],["여리고",31.87,35.44,"팔레스타인"],
+["길갈",31.87,35.47,"여리고 부근"],["벧엘",31.93,35.22,"팔레스타인"],
+["실로",32.06,35.29,"팔레스타인"],["세겜",32.21,35.28,"팔레스타인(나블루스)"],
+["사마리아",32.28,35.20,"팔레스타인"],["그리심",32.20,35.27,"세겜 남쪽 산"],
+["에발",32.23,35.27,"세겜 북쪽 산"],["미스바",31.83,35.18,"팔레스타인"],
+["기브온",31.85,35.19,"팔레스타인"],["기브아",31.82,35.23,"팔레스타인"],
+["라마",31.90,35.20,"팔레스타인"],["아나돗",31.81,35.26,"팔레스타인"],
+["드고아",31.63,35.22,"팔레스타인"],["엔게디",31.46,35.39,"사해 서안"],
+["갈릴리",32.80,35.50,"이스라엘 북부"],["긴네렛",32.83,35.58,"갈릴리 바다(구약 명칭)"],
+["나사렛",32.70,35.30,"이스라엘"],["가버나움",32.88,35.57,"갈릴리 호숫가"],
+["벳새다",32.91,35.63,"갈릴리 호수 북안"],["고라신",32.91,35.56,"갈릴리"],
+["디베랴",32.79,35.53,"이스라엘(티베리아스)"],["가나",32.75,35.34,"갈릴리"],
+["나인",32.63,35.35,"갈릴리 남부"],["수넴",32.60,35.33,"이스르엘 골짜기"],
+["이스르엘",32.56,35.33,"이스라엘"],["므깃도",32.58,35.18,"이스라엘"],
+["갈멜",32.73,35.05,"이스라엘(갈멜산)"],["갈멜(유다)",31.42,35.13,"팔레스타인, 헤브론 남쪽"],["다볼",32.69,35.39,"이스라엘(다볼산)"],
+["길보아",32.44,35.42,"이스라엘"],["하솔",33.02,35.57,"이스라엘 북부"],
+["헤르몬",33.42,35.86,"이스라엘·레바논·시리아 접경"],
+["가이사랴 빌립보",33.25,35.69,"골란 고원 북쪽(바니아스)"],
+["가이사랴",32.50,34.89,"이스라엘 지중해 연안"],["욥바",32.05,34.75,"이스라엘(야파)"],
+["룻다",31.95,34.89,"이스라엘(로드)"],["아벡",32.10,34.93,"이스라엘"],
+["아스돗",31.75,34.65,"이스라엘"],["아스글론",31.67,34.56,"이스라엘"],
+["가사",31.50,34.47,"팔레스타인(가자)"],["가드",31.70,34.85,"이스라엘"],
+["에그론",31.78,34.85,"이스라엘"],["라기스",31.56,34.85,"이스라엘"],
+["블레셋",31.60,34.60,"이스라엘 남서 해안 지역"],
+["소돔",31.10,35.40,"사해 남단(추정)"],["고모라",31.08,35.39,"사해 남단(추정)"],
+["소알",31.03,35.42,"사해 남단"],["염해",31.45,35.48,"사해"],
+["요단",31.85,35.55,"요단강"],["길르앗",32.30,35.80,"요르단"],
+["마하나임",32.20,35.72,"요르단"],["브니엘",32.19,35.70,"요르단(얍복 나루)"],
+["얍복",32.19,35.62,"요르단(자르카 강)"],["바산",32.90,36.00,"시리아 남부·골란"],
+["모압",31.20,35.72,"요르단"],["랍바",31.95,35.93,"요르단(암만)"],
+["암몬",31.95,35.93,"요르단"],["에돔",30.70,35.60,"요르단 남부"],
+["세일",30.70,35.60,"요르단 남부 산지"],["셀라",30.33,35.44,"요르단(페트라)"],
+["두로",33.27,35.20,"레바논(티레)"],["시돈",33.56,35.37,"레바논(사이다)"],
+["사르밧",33.45,35.30,"레바논"],["베니게",33.30,35.25,"레바논 해안(페니키아)"],
+["레바논",33.90,35.90,"레바논"],["다메섹",33.51,36.29,"시리아(다마스쿠스)"],
+["수리아",34.80,36.50,"시리아"],["하란",36.87,39.03,"터키 남동부"],
+["갈그미스",36.83,38.02,"터키·시리아 접경"],["아라랏",39.70,44.30,"터키 동부(아라라트산)"],
+["니느웨",36.36,43.15,"이라크(모술)"],["앗수르",35.46,43.26,"이라크"],
+["바벨론",32.54,44.42,"이라크"],["시날",32.50,44.40,"이라크(바벨론 평야)"],
+["우르",30.96,46.10,"이라크"],["엘람",32.20,48.30,"이란 남서부"],
+["수산",32.19,48.25,"이란(수사)"],["메대",34.80,48.50,"이란 북서부"],
+["바사",29.93,52.89,"이란(페르시아)"],["애굽",30.00,31.20,"이집트"],
+["고센",30.60,31.60,"나일 델타 동부"],["소안",30.98,31.88,"이집트"],
+["알렉산드리아",31.20,29.92,"이집트"],
+["시내산",28.54,33.97,"이집트 시나이 반도"],["호렙",28.54,33.97,"시내산의 다른 이름"],
+["홍해",27.50,34.00,"이집트·사우디 사이"],["바란",29.50,34.50,"시나이 광야"],
+["신 광야",29.00,33.50,"시나이 반도"],["가데스",30.69,34.49,"가데스바네아"],
+["에시온게벨",29.55,34.97,"아카바만"],["엘랏",29.55,34.95,"이스라엘(에일라트)"],
+["미디안",28.40,35.80,"사우디 북서부"],["아라비아",30.00,38.00,"아라비아 반도"],
+["스바",15.40,45.30,"예멘(시바 왕국)"],["구스",15.60,32.55,"수단·에티오피아 지역"],
+["구레네",32.82,21.86,"리비아"],["다시스",36.70,-6.30,"스페인 남부(추정)"],
+["서바나",40.00,-3.70,"스페인"],["다소",36.92,34.89,"터키(바울의 고향)"],
+["길리기아",36.90,34.90,"터키 남동 해안"],["안디옥",36.20,36.16,"터키(안타키아)"],["비시디아 안디옥",38.31,31.19,"터키(얄바츠 부근)"],
+["이고니온",37.87,32.49,"터키(콘야)"],["루스드라",37.58,32.45,"터키"],
+["더베",37.35,33.25,"터키"],["버가",36.96,30.85,"터키"],
+["밤빌리아",36.90,30.90,"터키 남부 해안"],["갈라디아",39.50,32.50,"터키 중부"],
+["갑바도기아",38.70,35.00,"터키 중동부"],["비두니아",40.50,30.00,"터키 북서부"],
+["본도",41.00,36.00,"터키 흑해 연안"],["아시아",38.50,28.00,"터키 서부(로마 속주)"],
+["에베소",37.94,27.34,"터키"],["서머나",38.42,27.14,"터키(이즈미르)"],
+["버가모",39.13,27.18,"터키"],["두아디라",38.92,27.84,"터키"],
+["사데",38.48,28.04,"터키"],["빌라델비아",38.35,28.52,"터키"],
+["라오디게아",37.84,29.11,"터키"],["골로새",37.79,29.26,"터키"],
+["밀레도",37.53,27.28,"터키"],["드로아",39.75,26.16,"터키"],
+["앗소",39.49,26.34,"터키"],["밧모",37.31,26.55,"그리스(파트모스 섬)"],
+["로도",36.44,28.22,"그리스(로도스 섬)"],["그레데",35.24,24.81,"그리스(크레타 섬)"],
+["구브로",35.00,33.00,"키프로스"],["살라미",35.18,33.90,"키프로스"],
+["바보",34.77,32.42,"키프로스(파포스)"],["마게도냐",40.80,22.50,"그리스 북부"],
+["빌립보",41.01,24.29,"그리스"],["데살로니가",40.64,22.94,"그리스(테살로니키)"],
+["베뢰아",40.52,22.20,"그리스"],["암비볼리",40.82,23.84,"그리스"],
+["아덴",37.98,23.73,"그리스(아테네)"],["고린도",37.91,22.88,"그리스"],
+["겐그레아",37.89,23.00,"그리스"],["아가야",37.90,22.90,"그리스 남부(로마 속주)"],
+["니고볼리",39.02,20.73,"그리스"],["일루리곤",41.00,20.00,"발칸 서부"],
+["달마디아",43.00,17.00,"크로아티아"],["이달리야",41.90,12.50,"이탈리아"],
+["로마",41.89,12.48,"이탈리아"],["보디올",40.82,14.12,"이탈리아(포추올리)"],
+["멜리데",35.89,14.45,"몰타"],["가나안",31.50,35.00,"이스라엘·팔레스타인 일대"],
+["유대",31.70,35.10,"예루살렘 주변 지역"],["에덴",33.00,44.00,"메소포타미아(전통적 추정)"]
+];
+/* ===== 본문 인물 정보 (시범 큐레이션 47명) ===== */
+// [이름, 역할, 가계, 활동시기, 특기, 동명이인 안내(선택)]
+// 연도는 대체로 학자 추정치 - '추정' 표기. 가계(아버지-아들)는 본문 근거로 신뢰도 높음.
+// '에서'(에서=Esau)는 흔한 조사와 겹쳐 시범에서 제외함.
+var PEOPLE=[
+["아담","최초의 사람","하와의 남편, 가인·아벨·셋의 아버지","태초(연대 미상)","하나님이 지으신 첫 사람, 에덴 동산에 거함"],
+["하와","최초의 여자","아담의 아내","태초(연대 미상)","생명의 어머니라는 뜻의 이름"],
+["노아","방주의 사람","라멕의 아들, 셈·함·야벳의 아버지","대홍수 시대(연대 미상)","홍수 심판에서 방주로 가족과 짐승을 구원"],
+["아브라함","믿음의 조상","데라의 아들, 이삭의 아버지","BC 2000년경(추정)","우르에서 가나안으로 이주, 하나님과 언약을 맺음","본래 이름은 아브람"],
+["사라","아브라함의 아내","이삭의 어머니","BC 2000년경(추정)","노년에 약속의 아들 이삭을 낳음"],
+["이삭","족장","아브라함과 사라의 아들, 야곱의 아버지","BC 1900년경(추정)","언약을 이어받은 아들"],
+["리브가","이삭의 아내","야곱의 어머니","BC 1900년경(추정)","우물가에서 이삭의 신부로 택함받음"],
+["야곱","이스라엘의 조상","이삭의 아들, 열두 지파의 아버지","BC 1900~1800년경(추정)","이름이 이스라엘로 바뀜, 열두 아들을 둠"],
+["요셉","애굽의 총리","야곱과 라헬의 아들","BC 1800년경(추정)","형들에게 팔렸으나 애굽을 기근에서 구원","요셉이라는 이름의 인물이 여럿(예수의 아버지 등) 있습니다"],
+["유다","야곱의 아들","유다 지파의 조상","BC 1800년경(추정)","다윗과 예수의 계보로 이어짐","본문의 유다는 이 사람보다 유다 지파나 남유다 왕국, 그 땅을 가리킬 때가 많습니다. 신약에는 가룟 유다 등 다른 유다도 나옵니다"],
+["모세","출애굽의 지도자","아므람과 요게벳의 아들, 아론·미리암의 동생","BC 1400~1300년경(추정)","이스라엘을 애굽에서 인도, 시내산에서 율법을 받음"],
+["아론","초대 대제사장","모세의 형","BC 1400~1300년경(추정)","모세의 대변자이자 제사장 직분의 시작"],
+["미리암","여선지자","모세와 아론의 누이","BC 1400~1300년경(추정)","홍해를 건넌 뒤 찬양을 인도"],
+["여호수아","모세의 후계자","눈의 아들","BC 1400~1300년경(추정)","가나안 정복을 이끎","대제사장 여호수아 등 동명 인물이 있습니다"],
+["드보라","여사사·여선지자","","BC 1200년경(추정)","바락과 함께 가나안 군대를 물리침"],
+["기드온","사사","요아스의 아들","BC 1100년경(추정)","삼백 명으로 미디안을 물리침"],
+["삼손","사사","마노아의 아들","BC 1100년경(추정)","나실인 장사, 블레셋과 싸움"],
+["룻","다윗의 증조모","보아스의 아내","BC 1100년경(추정)","나오미를 따른 모압 여인"],
+["사무엘","선지자·마지막 사사","한나의 아들","BC 1050년경(추정)","사울과 다윗에게 기름을 부음"],
+["사울","이스라엘 초대 왕","기스의 아들","BC 1050~1010년경 재위(추정)","베냐민 지파, 다윗을 시기함","사도 바울의 본래 이름도 사울입니다"],
+["다윗","이스라엘의 왕","이새의 아들, 솔로몬의 아버지","BC 1010~970년경 재위(추정)","골리앗을 이김, 예루살렘을 수도로 삼음"],
+["솔로몬","이스라엘의 왕","다윗과 밧세바의 아들","BC 970~930년경 재위(추정)","예루살렘 성전을 건축, 지혜로 유명"],
+["밧세바","다윗의 아내","솔로몬의 어머니","BC 1000년경(추정)","솔로몬의 왕위 계승을 도움"],
+["르호보암","유다 왕","솔로몬의 아들","BC 930년경 재위(추정)","그의 때에 왕국이 남북으로 분열"],
+["여로보암","북이스라엘 초대 왕","느밧의 아들","BC 930년경 재위(추정)","북쪽 열 지파를 이끎","여로보암 2세 등 동명 왕이 있습니다"],
+["엘리야","선지자","","BC 870~850년경(추정)","갈멜산에서 바알 선지자와 대결, 회오리로 승천"],
+["엘리사","선지자","사밧의 아들","BC 850~800년경(추정)","엘리야의 후계자, 많은 기적을 행함"],
+["이사야","선지자","아모스의 아들","BC 740~680년경(추정)","메시아의 오심을 예언"],
+["히스기야","유다 왕","아하스의 아들","BC 715~686년경 재위(추정)","종교개혁, 앗수르의 침략을 이겨냄"],
+["요시야","유다 왕","아몬의 아들, 다윗의 후손","BC 640~609년 재위(추정)","여덟 살에 즉위, 율법책 발견 후 대대적 종교개혁"],
+["예레미야","선지자","힐기야의 아들","BC 627~580년경(추정)","예루살렘 멸망을 예언한 눈물의 선지자"],
+["에스겔","선지자","부시의 아들","BC 593~570년경(추정)","바벨론 포로 중에 환상을 봄"],
+["다니엘","선지자","","BC 605~530년경(추정)","바벨론에서 사자굴에도 믿음을 지킴"],
+["느부갓네살","바벨론 왕","","BC 605~562년 재위","예루살렘과 성전을 무너뜨림"],
+["고레스","페르시아 왕","","BC 559~530년 재위","유대인의 예루살렘 귀환을 허락"],
+["에스라","제사장·서기관","","BC 458년경(추정)","포로 귀환 후 율법을 회복"],
+["느헤미야","유다 총독","하가랴의 아들","BC 445년경(추정)","예루살렘 성벽을 재건"],
+["에스더","페르시아 왕후","모르드개의 사촌","BC 480년경(추정)","목숨을 걸고 동족을 구함"],
+["예수","그리스도(구원자)","마리아의 아들","BC 4년경~AD 30년경(추정)","십자가에 죽고 부활, 인류의 구원자"],
+["마리아","예수의 어머니","요셉의 약혼자","BC 1세기","성령으로 예수를 잉태","막달라 마리아 등 동명 인물이 여럿 있습니다"],
+["세례 요한","선지자","사가랴와 엘리사벳의 아들","BC 1세기~AD 30년경","예수의 길을 예비, 요단강에서 세례를 베풂"],
+["베드로","사도","요나의 아들, 안드레의 형제","AD 1세기","열두 제자의 대표, 초대교회의 기둥","본래 이름은 시몬"],
+["요한","사도","세베대의 아들, 야고보의 형제","AD 1세기","사랑의 사도, 요한복음과 계시록을 기록","복음서에는 세례 요한을 그냥 요한이라고 쓴 곳이 많고, 사도행전에는 마가라 하는 요한도 나옵니다"],
+["바울","이방인의 사도","다소 출신","AD 5년경~65년경(추정)","박해자에서 회심, 여러 서신서를 남김","본래 이름은 사울"],
+["야고보","사도·예수의 형제","","AD 1세기","예루살렘 교회를 이끎","야고보가 여럿(세베대의 아들, 예수의 동생 등) 있습니다"],
+["마태","사도","알패오의 아들","AD 1세기","세리 출신, 마태복음을 기록"],
+["도마","사도","","AD 1세기","의심했다가 부활을 확인한 제자"]
+];
+/* 본문 밑줄 색인 - 지명(PLACES)+인물(PEOPLE) 통합, 긴 이름 우선 단일 정규식 */
+var PLACE_MAP={},PERSON_MAP={},MARK_RE=null;
+function buildMarkIndex(){
+  var names=[];
+  PLACES.forEach(function(p){if(!PLACE_MAP[p[0]]){PLACE_MAP[p[0]]=p;names.push(p[0]);}});
+  PEOPLE.forEach(function(p){if(!PERSON_MAP[p[0]]){PERSON_MAP[p[0]]=p;if(!PLACE_MAP[p[0]])names.push(p[0]);}});
+  names.sort(function(a,b){return b.length-a.length;});   // 긴 이름 먼저(예: '가나안'이 '가나'보다 우선)
+  var pat=names.map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");});
+  MARK_RE=new RegExp(pat.join("|"),"g");
+}
+function placesOn(){return load("showPlaces","on")!=="off";}
+function peopleOn(){return load("showPeople","on")!=="off";}
+/* 글자만 같은 다른 낱말 거르기. 본문 31,103절을 모두 훑어 만든 표라, 이름을 더하면 시험/표식점검.js로 다시 본다. */
+var SKIP_AFTER={   // 이름 바로 뒤에 이 글자가 오면 다른 이름·낱말
+  "스바":/^(냐|댜|다|랏|림)/,"엘리사":/^(마|반|밧|벳)/,"예수":/^아/,"엘리야":/^김/,
+  "사라":/^(고|져|졌|지|짐)/,"실로":/^(암|아)/,"가사":/^이다/,"노아":/^(댜|몬)/,"도마":/^뱀/,
+  "바사":/^바/,"바산":/^다/,"모세":/^(라에|롯)/,"수산":/^나/,"아담":/^(하|한)/,"우르":/^바/,
+  "이달리야":/^대/,"요셉":/^밧/,"가드":/^ ?(헤벨|림몬|모레셋)/
+};
+function refSet(s){var o={};s.split(" ").forEach(function(r){o[r]=1;});return o;}
+var ONLY_AT={      // 이 절에서만 지명·인물
+  "셀라":refSet("왕하14:7 사16:1 사42:11"),   // 시편·하박국의 (셀라)는 음악 용어, 나머지는 사람 이름
+  "가나":refSet("요2:1 요2:11 요4:46 요21:2"),
+  "나인":refSet("눅7:11"),
+  "다소":refSet("행9:11 행9:30 행11:25 행21:39 행22:3")
+};
+var ONLY_BARE_AT={ // 조사 없이 홀로 쓰일 때는 이 절에서만(나머지는 '참으로'라는 뜻의 실로)
+  "실로":refSet("수18:9 수18:10 삿21:12 삼상1:24 왕상11:29 왕상12:15 왕상15:29 대상9:5 대하9:29 대하10:15 느11:5 렘26:6 렘26:9")
+};
+var NOT_AT={       // 이 절에서는 다른 뜻이거나 이름만 같은 다른 사람
+  "실로":refSet("창49:10"),
+  "하란":refSet("창11:26 창11:27 창11:28 창11:29 대상2:46 대상23:9"),
+  "가사":refSet("대하6:41 대하35:25 마4:1 마9:23 마21:19 막1:35 막5:38 눅6:12 요10:40"),
+  "노아":refSet("민26:33 민27:1 민36:11 수17:3"),
+  "드보라":refSet("창35:8")
+};
+var SAME_NAME={    // 이름은 같지만 다른 곳
+  "안디옥":[refSet("행14:19 행14:21 딤후3:11"),"비시디아 안디옥"],
+  "갈멜":[refSet("수15:55 삼상15:12 삼상25:2 삼상25:3 삼상25:5 삼상25:7 삼상25:40 삼상27:3 삼상30:5 삼상30:14 삼하2:2 삼하3:3 삼하23:35 대상3:1 대상11:37"),"갈멜(유다)"]
+};
+function isHangul(ch){return ch>="가"&&ch<="힣";}
+// 한 절에서 지명·인물을 찾아 [시작,길이,이름표] 목록으로 돌려준다
+function findMarks(text,b,c,v){
+  var out=[],m,ref=BOOKS[b][1]+(c+1)+":"+(v+1);
+  MARK_RE.lastIndex=0;
+  while((m=MARK_RE.exec(text))){
+    var n=m[0],i=m.index,rest=text.slice(i+n.length);
+    if(i>0&&isHangul(text.charAt(i-1)))continue;             // 진'실로', 들어'가사', 마'노아'
+    if(SKIP_AFTER[n]&&SKIP_AFTER[n].test(rest))continue;
+    if(ONLY_AT[n]&&!ONLY_AT[n][ref])continue;
+    if(NOT_AT[n]&&NOT_AT[n][ref])continue;
+    if(ONLY_BARE_AT[n]&&!isHangul(rest.charAt(0))&&!ONLY_BARE_AT[n][ref])continue;
+    if(n==="하란"&&ref==="창11:31"&&rest.charAt(0)==="의")continue;   // '하란의 아들' 롯
+    var key=(SAME_NAME[n]&&SAME_NAME[n][0][ref])?SAME_NAME[n][1]:n;
+    out.push([i,n.length,key]);
+  }
+  return out;
+}
+function annotateMarks(text,b,c,v){
+  var pOn=placesOn(),qOn=peopleOn();
+  if(!MARK_RE||(!pOn&&!qOn))return esc(text);
+  var html="",at=0;
+  findMarks(text,b,c,v).forEach(function(k){
+    var w=esc(text.slice(k[0],k[0]+k[1])),name=k[2];
+    html+=esc(text.slice(at,k[0]));at=k[0]+k[1];
+    if(pOn&&PLACE_MAP[name])html+='<span class="place" data-place="'+name+'">'+w+"</span>";
+    else if(qOn&&PERSON_MAP[name])html+='<span class="person" data-person="'+name+'">'+w+"</span>";
+    else html+=w;   // 해당 종류가 꺼져 있으면 밑줄 없이 그대로
+  });
+  return html+esc(text.slice(at));
+}
+function geoDist(a1,o1,a2,o2){
+  var R=6371,r=Math.PI/180;
+  var dA=(a2-a1)*r,dO=(o2-o1)*r;
+  var h=Math.sin(dA/2)*Math.sin(dA/2)+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)*Math.sin(dO/2);
+  return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+}
+function geoDir(a1,o1,a2,o2){
+  var r=Math.PI/180;
+  var y=Math.sin((o2-o1)*r)*Math.cos(a2*r);
+  var x=Math.cos(a1*r)*Math.sin(a2*r)-Math.sin(a1*r)*Math.cos(a2*r)*Math.cos((o2-o1)*r);
+  var br=(Math.atan2(y,x)/r+360)%360;
+  return ["북","북동","동","남동","남","남서","서","북서"][Math.round(br/45)%8];
+}
+function findPlacesInChapter(){
+  var map={},found=[];
+  BIBLE[state.book][state.ch].forEach(function(t,i){
+    findMarks(t,state.book,state.ch,i).forEach(function(k){
+      var p=PLACE_MAP[k[2]];if(!p)return;
+      if(!map[k[2]]){map[k[2]]={n:p[0],lat:p[1],lon:p[2],r:p[3],v:[]};found.push(map[k[2]]);}
+      if(map[k[2]].v.indexOf(i+1)<0)map[k[2]].v.push(i+1);
+    });
+  });
+  return found;
+}
+var JOURNEYS=[
+["출애굽 여정 (애굽→가나안)",[[30.80,31.90],[30.55,32.10],[29.90,32.55],[28.70,33.80],[28.54,33.97],[30.69,34.49],[29.55,34.97],[31.77,35.73],[31.87,35.44]]],
+["아브라함의 이주 (우르→가나안)",[[30.96,46.10],[36.87,39.03],[32.21,35.28],[31.93,35.22],[30.00,31.20],[31.53,35.10]]],
+["바울 2차 전도여행",[[36.20,36.16],[36.92,34.89],[37.58,32.45],[39.75,26.16],[41.01,24.29],[40.64,22.94],[40.52,22.20],[37.98,23.73],[37.91,22.88],[37.94,27.34]]],
+["바울의 로마 압송 항해",[[32.50,34.89],[33.56,35.37],[36.26,29.98],[35.24,24.81],[35.89,14.45],[40.82,14.12],[41.89,12.48]]],
+["바울 1차 전도여행",[[36.20,36.16],[35.18,33.90],[34.77,32.42],[36.96,30.85],[38.31,31.19],[37.87,32.49],[37.58,32.45],[37.35,33.25],[36.20,36.16]]],
+["바울 3차 전도여행",[[36.20,36.16],[36.92,34.89],[37.94,27.34],[39.75,26.16],[41.01,24.29],[37.91,22.88],[37.53,27.28],[32.50,34.89],[31.78,35.23]]],
+["야곱의 도피와 귀환 (브엘세바→하란→가나안)",[[31.24,34.84],[31.93,35.22],[36.87,39.03],[32.20,35.72],[32.21,35.28],[31.53,35.10]]],
+["요셉이 팔려간 길 (헤브론→애굽)",[[31.53,35.10],[32.41,35.24],[30.00,31.20]]],
+["바벨론 포로의 길 (예루살렘→바벨론)",[[31.78,35.23],[34.44,36.50],[32.54,44.42]]],
+["아기 예수의 애굽 피난",[[31.70,35.20],[30.00,31.20],[32.70,35.30]]],
+["예수님 공생애 주요 이동 (나사렛→예루살렘)",[[32.70,35.30],[31.84,35.55],[32.88,35.57],[32.21,35.28],[31.87,35.44],[31.78,35.23]]]
+];
+function buildJourneys(){
+  var wrap=document.createElement("div");
+  wrap.innerHTML='<div class="gn" style="margin-top:14px;padding-top:10px;border-top:2px solid var(--border);">📍 성경 여정 경로</div>'+
+    '<div class="gs" style="margin-bottom:4px;">경로 선은 구글지도가 현대 지도 기준으로 이어 그립니다. 위치 참고용.</div>';
+  JOURNEYS.forEach(function(j){
+    var url="https://www.google.com/maps/dir/"+j[1].map(function(p){return p[0]+","+p[1];}).join("/");
+    var div=document.createElement("div");div.className="geoItem";
+    div.innerHTML='<div class="gi"><div class="gn">'+esc(j[0])+'</div><div class="gs">경유지 '+j[1].length+'곳</div></div>'+
+      '<a class="gmap" target="_blank" rel="noopener" href="'+url+'">경로</a>';
+    wrap.appendChild(div);
+  });
+  return wrap;
+}
+function showGeo(){
+  var list=findPlacesInChapter();
+  var box=$("geoList");box.innerHTML="";
+  $("geoTitle").textContent=refStr(state.book,state.ch)+" 지명 ("+list.length+"곳)";
+  if(list.length===0){
+    box.innerHTML='<div class="empty">이 장에서 알려진 지명을 찾지 못했습니다.</div>';
+  }
+  list.forEach(function(p){
+    var km=Math.round(geoDist(GEO_ORIGIN[0],GEO_ORIGIN[1],p.lat,p.lon));
+    var pos=km<5?"예루살렘 부근":"예루살렘에서 "+geoDir(GEO_ORIGIN[0],GEO_ORIGIN[1],p.lat,p.lon)+"쪽 "+
+      km.toLocaleString("en-US")+"km";
+    var vtxt=p.v.slice(0,8).join(", ")+"절"+(p.v.length>8?" 외":"");
+    var div=document.createElement("div");div.className="geoItem";
+    div.innerHTML='<div class="gi"><div class="gn">'+esc(p.n)+'</div>'+
+      '<div class="gs">'+esc(p.r)+" · "+esc(pos)+"<br>"+esc(vtxt)+"</div></div>"+
+      '<a class="gmap" target="_blank" rel="noopener" href="'+mapUrl(p.lat,p.lon)+'">지도</a>';
+    box.appendChild(div);
+  });
+  box.appendChild(buildJourneys());
+  $("geoDim").classList.remove("hidden");
+  $("geoModal").classList.remove("hidden");
+}
+function closeGeo(){
+  $("geoDim").classList.add("hidden");
+  $("geoModal").classList.add("hidden");
+}
+function openPlacePopup(name){
+  var p=PLACE_MAP[name];if(!p)return;
+  var km=Math.round(geoDist(GEO_ORIGIN[0],GEO_ORIGIN[1],p[1],p[2]));
+  var pos=km<5?"예루살렘 부근":"예루살렘에서 "+geoDir(GEO_ORIGIN[0],GEO_ORIGIN[1],p[1],p[2])+"쪽 "+km.toLocaleString("en-US")+"km";
+  $("placeTitle").textContent=name;
+  $("placeBody").innerHTML=esc(p[3])+" · "+esc(pos);
+  $("placeMap").href=mapUrl(p[1],p[2]);
+  $("placeDim").classList.remove("hidden");
+  $("placeModal").classList.remove("hidden");
+}
+function closePlace(){
+  $("placeDim").classList.add("hidden");
+  $("placeModal").classList.add("hidden");
+}
+function openPersonPopup(name){
+  var p=PERSON_MAP[name];if(!p)return;
+  $("personTitle").textContent=name+(p[1]?" · "+p[1]:"");
+  var rows="";
+  if(p[2])rows+='<div class="prow"><b>가계</b>'+esc(p[2])+"</div>";
+  if(p[3])rows+='<div class="prow"><b>활동시기</b>'+esc(p[3])+"</div>";
+  if(p[4])rows+='<div class="prow"><b>특기</b>'+esc(p[4])+"</div>";
+  if(p[5])rows+='<div class="pamb">⚠ '+esc(p[5])+"</div>";
+  $("personBody").innerHTML=rows;
+  $("personDim").classList.remove("hidden");
+  $("personModal").classList.remove("hidden");
+}
+function closePerson(){
+  $("personDim").classList.add("hidden");
+  $("personModal").classList.add("hidden");
+}
+
+/* ================= 자료실 (가계도·제자 등) ================= */
+// {t:제목, s:부제, h:본문HTML(직접 작성한 정적 내용)}
+var REFS=[
+{t:"아담에서 예수까지 - 구원의 계보",s:"창세기·마태복음·누가복음 족보 요약",h:
+ '<ol class="line">'+
+ '<li><b>아담</b> · 최초의 사람 (창세기)</li>'+
+ '<li><b>셋 → 에노스 → … → 에녹 → 므두셀라 → 라멕</b> · 창세기 5장</li>'+
+ '<li><b>노아</b> · 홍수 심판에서 방주로 구원</li>'+
+ '<li><b>셈 → 아르박삿 → … → 데라</b> · 창세기 11장</li>'+
+ '<li><b>아브라함 → 이삭 → 야곱 → 유다</b> · 족장 시대 (BC 2000~1800년경 추정)</li>'+
+ '<li><b>… → 보아스 (+룻) → 이새</b> · 룻기</li>'+
+ '<li><b>다윗 왕 → 솔로몬</b> · 통일 왕국 (BC 1000년경 추정)</li>'+
+ '<li><b>유다 왕들 → 바벨론 포로</b> · BC 586</li>'+
+ '<li><b>스알디엘 → 스룹바벨 → … → 요셉</b> (마리아의 남편)</li>'+
+ '<li><b>예수 그리스도</b></li>'+
+ '</ol>'+
+ '<div class="note">전체 족보는 창세기 5·11장, 마태복음 1장(아브라함→예수), 누가복음 3장(예수→아담)에 나옵니다. 마태와 누가의 족보는 다윗 이후 갈라집니다.</div>'},
+{t:"아브라함의 가문",s:"이스라엘·아랍·에돔 민족의 갈래",h:
+ '<ul class="ft"><li><b>데라</b><ul>'+
+ '<li><b>아브라함</b><ul>'+
+   '<li>(사라) → <b>이삭</b><ul>'+
+     '<li>(리브가) → 에서 - 에돔 민족의 조상</li>'+
+     '<li>(리브가) → <b>야곱</b> = 이스라엘 - 열두 지파의 아버지</li></ul></li>'+
+   '<li>(하갈) → 이스마엘 - 아랍 민족의 조상</li></ul></li>'+
+ '<li>나홀</li>'+
+ '<li>하란 → 롯 - 모압·암몬의 조상</li>'+
+ '</ul></li></ul>'},
+{t:"야곱의 열두 아들 (이스라엘 12지파)",s:"어머니별로 정리",h:
+ '<div class="rrow"><span class="rn">레아</span> - 르우벤, 시므온, <b>레위</b>(제사장 지파), <b>유다</b>(왕가·메시아 계보), 잇사갈, 스불론</div>'+
+ '<div class="rrow"><span class="rn">라헬</span> - <b>요셉</b>(→ 에브라임·므낫세 두 지파), 베냐민</div>'+
+ '<div class="rrow"><span class="rn">빌하 (라헬의 여종)</span> - 단, 납달리</div>'+
+ '<div class="rrow"><span class="rn">실바 (레아의 여종)</span> - 갓, 아셀</div>'+
+ '<div class="note">레위 지파는 땅(기업) 대신 제사장 직분을 받았고, 요셉은 두 아들이 각각 지파가 되어 지파 수는 열둘로 유지됩니다.</div>'},
+{t:"다윗 왕가 (남유다 왕조)",s:"다윗 → 시드기야, 약 400년",h:
+ '<div class="note" style="margin:0 0 8px;">(선) = 하나님 보시기에 선했던 왕</div>'+
+ '<ol class="line">'+
+ '<li><b>다윗</b> → <b>솔로몬</b> · 통일 왕국</li>'+
+ '<li>르호보암 · <span class="note">이때 북이스라엘과 남북 분열</span></li>'+
+ '<li>아비얌 → <b>아사</b>(선) → <b>여호사밧</b>(선)</li>'+
+ '<li>여호람 → 아하시야 → (아달랴, 왕위 찬탈) → 요아스</li>'+
+ '<li>아마샤 → <b>웃시야</b>(선) → 요담(선)</li>'+
+ '<li>아하스 → <b>히스기야</b>(선, 종교개혁)</li>'+
+ '<li>므낫세 → 아몬 → <b>요시야</b>(선, 종교개혁)</li>'+
+ '<li>여호아하스 → 여호야김 → 여호야긴</li>'+
+ '<li><b>시드기야</b> · <span class="note">BC 586 바벨론에 멸망, 포로기 시작</span></li>'+
+ '</ol>'+
+ '<div class="note">예수님도 마태복음 족보에서 이 다윗 왕가의 후손으로 소개됩니다.</div>'},
+{t:"예수의 열두 제자 (+ 전승)",s:"선교지·순교 이야기 (야고보와 산티아고 등)",h:
+ '<div class="note" style="margin:0 0 8px;"><span class="badge b-bible">성경</span> 성경에 기록된 사실 · <span class="badge b-trad">전승</span> 후대 교회 전승(성경 밖)</div>'+
+ '<div class="rrow"><span class="rn">베드로 (시몬)</span> 열두 제자의 대표. <span class="badge b-trad">전승</span> 로마에서 거꾸로 십자가에 순교.</div>'+
+ '<div class="rrow"><span class="rn">안드레</span> 베드로의 형제, 먼저 부름받음. <span class="badge b-trad">전승</span> 그리스에서 X자 십자가에 순교 - ‘성 안드레 십자가’의 유래.</div>'+
+ '<div class="rrow"><span class="rn">야고보 (세베대의 아들·대야고보)</span> 요한의 형. <span class="badge b-bible">성경</span> 헤롯에게 처형(행 12:2) - 제자 중 첫 순교자. <span class="badge b-trad">전승</span> 스페인 선교 → 산티아고 데 콤포스텔라의 수호성인, 산티아고 순례길(Camino de Santiago)의 유래.</div>'+
+ '<div class="rrow"><span class="rn">요한 (세베대의 아들)</span> 사랑의 사도. <span class="badge b-trad">전승</span> 밧모섬 유배 후 에베소에서 자연사 - 유일하게 순교하지 않은 제자로 전해짐. 요한복음·요한서신·계시록.</div>'+
+ '<div class="rrow"><span class="rn">빌립</span> <span class="badge b-trad">전승</span> 소아시아 히에라볼리에서 선교·순교.</div>'+
+ '<div class="rrow"><span class="rn">바돌로매 (나다나엘)</span> <span class="badge b-trad">전승</span> 아르메니아 등에서 선교, 살가죽이 벗겨져 순교.</div>'+
+ '<div class="rrow"><span class="rn">도마</span> ‘의심 많던 도마’. <span class="badge b-trad">전승</span> 인도까지 가서 선교 - 인도 도마 기독교인의 시조로 전해짐.</div>'+
+ '<div class="rrow"><span class="rn">마태 (레위)</span> 세리 출신, 마태복음 기록. <span class="badge b-trad">전승</span> 에티오피아·페르시아 등에서 선교.</div>'+
+ '<div class="rrow"><span class="rn">야고보 (알패오의 아들·소야고보)</span> <span class="badge b-trad">전승</span> 여러 지역 선교·순교(기록이 적음).</div>'+
+ '<div class="rrow"><span class="rn">다대오 (유다, 야고보의 아들)</span> <span class="badge b-trad">전승</span> 페르시아 등에서 선교·순교.</div>'+
+ '<div class="rrow"><span class="rn">시몬 (열심당원)</span> <span class="badge b-trad">전승</span> 페르시아 등에서 선교·순교.</div>'+
+ '<div class="rrow"><span class="rn">가룟 유다</span> 예수를 은 30에 판 뒤 스스로 목숨을 끊음(마 27장). 그 빈자리는 <b>맛디아</b>가 이어받음(행 1장).</div>'+
+ '<div class="note">‘전승’은 성경에 없는 후대 교회 전통으로, 지역·자료마다 내용이 다를 수 있습니다.</div>'},
+{t:"성경 시대 한눈에 (연대표)",s:"창조부터 신약까지 큰 흐름",h:
+ '<ol class="line">'+
+ '<li><b>창조·족장 시대</b> - 아담·노아·아브라함·이삭·야곱·요셉 (~BC 2000~1800 추정)</li>'+
+ '<li><b>출애굽·광야</b> - 모세, 시내산 율법 (~BC 1400~1300 추정)</li>'+
+ '<li><b>정복·사사 시대</b> - 여호수아, 사사들(드보라·기드온·삼손) (~BC 1200~1050)</li>'+
+ '<li><b>통일 왕국</b> - 사울 → 다윗 → 솔로몬, 성전 건축 (~BC 1050~930)</li>'+
+ '<li><b>분열 왕국</b> - 남유다 / 북이스라엘, 선지자들의 활동 (BC 930~)</li>'+
+ '<li><b>포로기</b> - 북이스라엘 앗수르에(BC 722), 남유다 바벨론에(BC 586) 멸망</li>'+
+ '<li><b>귀환·회복</b> - 고레스 칙령(BC 538), 스룹바벨·에스라·느헤미야, 성전·성벽 재건</li>'+
+ '<li><b>중간기</b> - 구약과 신약 사이 약 400년</li>'+
+ '<li><b>신약 시대</b> - 예수 그리스도, 사도들과 초대교회 (BC 4년경~AD 1세기)</li>'+
+ '</ol>'}
+];
+function renderRefs(){
+  var box=$("refList");box.innerHTML="";
+  REFS.forEach(function(r){
+    var item=document.createElement("div");item.className="refItem";
+    item.innerHTML='<div class="refHead"><div class="rt"><div class="rtt">'+esc(r.t)+"</div>"+
+      (r.s?'<div class="rts">'+esc(r.s)+"</div>":"")+'</div><div class="rarr">▼</div></div>'+
+      '<div class="refBody">'+r.h+"</div>";
+    item.querySelector(".refHead").onclick=function(){item.classList.toggle("open");};
+    box.appendChild(item);
+  });
+}
+function openRefs(){renderRefs();$("refDim").classList.remove("hidden");$("refModal").classList.remove("hidden");}
+function closeRefs(){$("refDim").classList.add("hidden");$("refModal").classList.add("hidden");}
+
+/* ================= 검색 ================= */
+function doSearch(){
+  var q=$("sInput").value.trim();
+  var box=$("sResults");box.innerHTML="";
+  if(q.length<2){$("searchInfo").textContent="2자 이상 입력해 주세요.";return;}
+  var from=0,to=66;
+  if(state.scope==="ot")to=39; if(state.scope==="nt")from=39;
+  var results=[],LIMIT=300;
+  outer:
+  for(var b=from;b<to;b++){
+    for(var c=0;c<BIBLE[b].length;c++){
+      var chap=BIBLE[b][c];
+      for(var v=0;v<chap.length;v++){
+        if(chap[v].indexOf(q)>=0){
+          results.push([b,c,v]);
+          if(results.length>=LIMIT)break outer;
+        }
+      }
+    }
+  }
+  $("searchInfo").textContent=results.length===0?"검색 결과가 없습니다.":
+    "검색 결과 "+results.length+(results.length>=LIMIT?"+":"")+"건";
+  var frag=document.createDocumentFragment();
+  results.forEach(function(r){
+    var b=r[0],c=r[1],v=r[2];
+    var div=document.createElement("div");div.className="resItem";
+    var txt=esc(BIBLE[b][c][v]).split(esc(q)).join("<mark>"+esc(q)+"</mark>");
+    div.innerHTML='<div class="ref">'+esc(BOOKS[b][0])+" "+(c+1)+":"+(v+1)+'</div><div class="txt">'+txt+"</div>";
+    div.onclick=function(){state.book=b;state.ch=c;show("reader");scrollToVerse(v);};
+    frag.appendChild(div);
+  });
+  box.appendChild(frag);
+}
+function scrollToVerse(v){
+  setTimeout(function(){
+    var el=document.querySelector('.verse[data-v="'+v+'"]');
+    if(el){el.scrollIntoView({block:"center"});el.classList.add("selected");
+      setTimeout(function(){el.classList.remove("selected");},1500);}
+  },60);
+}
+
+/* ================= 북마크 ================= */
+function renderBookmarks(){
+  var box=$("bkList");box.innerHTML="";
+  var bkm=load("bkm",[]).slice().sort(function(a,b){return b.t-a.t;});
+  if(bkm.length===0){box.innerHTML='<div class="empty">저장된 북마크가 없습니다.<br>본문에서 구절을 누른 뒤 🔖 북마크를 눌러 보세요.</div>';return;}
+  bkm.forEach(function(x,idx){
+    var div=document.createElement("div");div.className="bkItem";
+    var t=(BIBLE[x.b]&&BIBLE[x.b][x.c]&&BIBLE[x.b][x.c][x.v])||"";
+    div.innerHTML='<div class="ref"><span>'+esc(BOOKS[x.b][0])+" "+(x.c+1)+":"+(x.v+1)+
+      '</span><button class="del" aria-label="삭제">✕</button></div><div class="txt">'+esc(t)+"</div>";
+    div.querySelector(".del").onclick=function(ev){
+      ev.stopPropagation();
+      var all=load("bkm",[]);
+      all=all.filter(function(y){return !(y.b===x.b&&y.c===x.c&&y.v===x.v);});
+      store("bkm",all);renderBookmarks();toast("삭제되었습니다");
+    };
+    div.onclick=function(){state.book=x.b;state.ch=x.c;show("reader");scrollToVerse(x.v);};
+    box.appendChild(div);
+  });
+}
+
+/* ================= 설정 ================= */
+var FONT_MIN=13,FONT_MAX=26;
+function applyFont(){
+  var f=load("font",17);
+  $("verses").style.fontSize=f+"px";
+  $("fSizeLbl").textContent=f+"px";
+}
+function changeFont(d){
+  var f=Math.min(FONT_MAX,Math.max(FONT_MIN,load("font",17)+d));
+  store("font",f);applyFont();
+}
+function applyTheme(){
+  var t=load("theme","system");
+  var dark=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.body.classList.toggle("dark",dark);
+  $("themeSel").value=t;
+}
+function openSettings(){$("dim").classList.remove("hidden");$("settings").classList.remove("hidden");applyFont();$("placeSel").value=placesOn()?"on":"off";$("personSel").value=peopleOn()?"on":"off";}
+function closeSettings(){$("dim").classList.add("hidden");$("settings").classList.add("hidden");}
+function exportOffline(){
+  idbGet("krv").then(function(raw){
+    if(!raw){toast("성경 데이터가 없습니다");return;}
+    var doc="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+    // 현재 문서의 embeddedData 자리에 데이터 주입
+    var marker='<script id="embeddedData" type="application/json">';
+    var i=doc.indexOf(marker);
+    if(i<0){toast("저장에 실패했습니다");return;}
+    var j=doc.indexOf("<\/script>",i);
+    var safe=String(raw).replace(/<\/script/gi,"<\\/script");
+    doc=doc.slice(0,i+marker.length)+safe+doc.slice(j);
+    var blob=new Blob([doc],{type:"text/html;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="성경어플_오프라인.html";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+    toast("파일이 저장(다운로드)되었습니다");
+  });
+}
+function resetData(){
+  if(!confirm("내려받은 성경 데이터를 삭제할까요?"))return;
+  idbDel("krv").then(function(){location.reload();});
+}
+
+/* ================= 초기화 ================= */
+function bindEvents(){
+  $("tabOT").onclick=function(){state.tab=0;$("tabOT").classList.add("on");$("tabNT").classList.remove("on");renderBooks();};
+  $("tabNT").onclick=function(){state.tab=1;$("tabNT").classList.add("on");$("tabOT").classList.remove("on");renderBooks();};
+  $("backBtn").onclick=function(){
+    if(state.view==="reader")show("chapter");
+    else if(state.view==="chapter")show("home");
+    else show("home");
+  };
+  $("prevCh").onclick=function(){moveCh(-1);};
+  $("nextCh").onclick=function(){moveCh(1);};
+  $("fPlus").onclick=function(){changeFont(1);};
+  $("fMinus").onclick=function(){changeFont(-1);};
+  $("setFPlus").onclick=function(){changeFont(1);};
+  $("setFMinus").onclick=function(){changeFont(-1);};
+  document.querySelectorAll("#actionBar .dot").forEach(function(d){
+    d.onclick=function(){applyHl(d.dataset.hl);};
+  });
+  $("copyCh").onclick=copyChapter;
+  $("capCh").onclick=captureChapter;
+  $("geoCh").onclick=showGeo;
+  $("geoClose").onclick=closeGeo;
+  $("geoDim").onclick=closeGeo;
+  $("placeClose").onclick=closePlace;
+  $("placeDim").onclick=closePlace;
+  $("placeMap").onclick=closePlace;   // 지도 새 탭으로 열고 팝업은 닫기
+  $("personClose").onclick=closePerson;
+  $("personDim").onclick=closePerson;
+  $("refCh").onclick=openRefs;
+  $("refClose").onclick=closeRefs;
+  $("refDim").onclick=closeRefs;
+  $("capCopy").onclick=capCopyImg;
+  $("capShare").onclick=capShareImg;
+  $("capSave").onclick=capSaveImg;
+  $("capClose").onclick=capCloseModal;
+  $("capDim").onclick=capCloseModal;
+  $("abBkm").onclick=toggleBkm;
+  $("abCopy").onclick=copySel;
+  $("abCancel").onclick=clearSel;
+  $("sBtn").onclick=doSearch;
+  $("sInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSearch();this.blur();}});
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.onclick=function(){
+      document.querySelectorAll(".seg button").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");state.scope=b.dataset.scope;
+      if($("sInput").value.trim().length>=2)doSearch();
+    };
+  });
+  document.querySelectorAll("#nav button").forEach(function(b){
+    b.onclick=function(){
+      var n=b.dataset.nav;
+      if(n==="settings"){openSettings();return;}
+      if(n==="bible")show("home");
+      if(n==="search")show("search");
+      if(n==="bookmark")show("bookmark");
+    };
+  });
+  $("dim").onclick=closeSettings;
+  $("themeSel").onchange=function(){store("theme",this.value);applyTheme();};
+  $("placeSel").onchange=function(){store("showPlaces",this.value);if(state.view==="reader")renderVerses();};
+  $("personSel").onchange=function(){store("showPeople",this.value);if(state.view==="reader")renderVerses();};
+  $("exportBtn").onclick=exportOffline;
+  $("resetBtn").onclick=resetData;
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
+  $("dlBtn").onclick=startDownload;
+}
+function initApp(){
+  $("loadView").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  applyFont();
+  renderBooks();
+  show("home");
+}
+function boot(){
+  bindEvents();
+  buildMarkIndex();
+  applyTheme();
+  tabsInit();
+  state.book=tabs[curTab].b;state.ch=tabs[curTab].c;
+  // 내보낸 파일이 이전 화면 상태를 담고 있어도 초기 상태로 정리
+  $("dim").classList.add("hidden");
+  $("settings").classList.add("hidden");
+  $("actionBar").classList.add("hidden");
+  $("capDim").classList.add("hidden");
+  $("capModal").classList.add("hidden");
+  $("geoDim").classList.add("hidden");
+  $("geoModal").classList.add("hidden");
+  $("placeDim").classList.add("hidden");
+  $("placeModal").classList.add("hidden");
+  $("personDim").classList.add("hidden");
+  $("personModal").classList.add("hidden");
+  $("refDim").classList.add("hidden");
+  $("refModal").classList.add("hidden");
+  $("app").classList.add("hidden");
+  // 1) 파일에 내장된 데이터
+  try{
+    var emb=$("embeddedData").textContent.trim();
+    if(emb&&emb!=="null"){
+      setBible(JSON.parse(emb).map(function(b){return b.chapters?b.chapters:b;}));
+      initApp();return;
+    }
+  }catch(e){console.error(e);}
+  // 2) 기기에 저장된 데이터
+  idbGet("krv").then(function(raw){
+    if(raw){
+      try{
+        var arr=JSON.parse(raw);
+        setBible(arr.map(function(b){return b.chapters?b.chapters:b;}));
+        initApp();return;
+      }catch(e){console.error(e);}
+    }
+    // 3) 다운로드 필요
+    $("loadView").classList.remove("hidden");
+  });
+}
+boot();
+// 호스팅(https) 환경에서만 서비스워커 등록 → 오프라인 지원
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script>
+</body>
+</html>
