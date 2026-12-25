@@ -2,7 +2,7 @@
    저장본을 먼저 보여 주고 뒤에서 새 판을 받아 두므로, 고친 판은 다음에 열 때 나온다.
    파일 목록(ASSETS)을 바꿀 때만 아래 버전 숫자를 올린다. */
 var PREFIX = "bible-app-";
-var CACHE = PREFIX + "v11";
+var CACHE = PREFIX + "v12";
 var ASSETS = ["./", "./index.html", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -27,17 +27,18 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   if (new URL(e.request.url).origin !== self.location.origin) return;  // 성경 본문 받기는 그대로 보낸다
+  // 앱 화면은 주소 뒤에 ?… 이 붙어 열려도 한 칸("./")에만 저장해 늘 같은 칸이 새 판으로 바뀌게 한다
+  var key = e.request.mode === "navigate" ? new URL("./", self.location).href : e.request.url;
   e.respondWith(
     caches.open(CACHE).then(function (c) {
-      return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
+      return c.match(key).then(function (hit) {
         // 브라우저가 따로 갖고 있는 옛 파일이 아니라 서버의 지금 판을 확인한다
-        var fresh = fetch(e.request.url, { cache: "no-cache" }).then(function (res) {
-          if (res.ok) return c.put(e.request, res.clone()).then(function () { return res; });
+        var fresh = fetch(key, { cache: "no-cache" }).then(function (res) {
+          if (res.ok) return c.put(key, res.clone()).then(function () { return res; });
           return res;
         });
         if (hit) { e.waitUntil(fresh.catch(function () {})); return hit; }
         return fresh.catch(function () {
-          if (e.request.mode === "navigate") return c.match("./index.html");
           return Response.error();
         });
       });

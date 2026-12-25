@@ -518,13 +518,14 @@ var state={view:"home",tab:0,book:0,ch:0,scope:"all",sel:{}};
 
 /* ================= 읽기 탭 ================= */
 var TAB_MAX=8;
-var tabs=[],curTab=0,pendingNewTab=false;
+var tabs=[],curTab=0,pendingNewTab=false,tabSeq=0;
 function tabsInit(){
   var t=load("tabs",null);
   tabs=(Array.isArray(t)?t:[]).filter(function(x){
     return x&&typeof x.b==="number"&&x.b>=0&&x.b<66&&typeof x.c==="number"&&x.c>=0;
   });
   if(tabs.length===0)tabs=[{b:0,c:0}];
+  tabs.forEach(function(x){x.id=++tabSeq;});
   curTab=Math.min(Math.max(load("curTab",0),0),tabs.length-1);
 }
 function tabsSave(){store("tabs",tabs);store("curTab",curTab);}
@@ -551,7 +552,7 @@ function switchTab(i){
   if(i===curTab)return;
   curTab=i;pendingNewTab=false;
   state.book=tabs[i].b;state.ch=tabs[i].c;
-  tabsSave();show("reader");
+  tabsSave();go("reader",true);
 }
 function closeTab(i){
   if(tabs.length<=1)return;
@@ -560,12 +561,11 @@ function closeTab(i){
   else if(i<curTab)curTab--;
   state.book=tabs[curTab].b;state.ch=tabs[curTab].c;
   tabsSave();
-  if(state.view==="reader")show("reader");else renderTabBar();
+  if(state.view==="reader")go("reader",true);else renderTabBar();
 }
 function addTab(){
   if(tabs.length>=TAB_MAX){toast("탭은 최대 "+TAB_MAX+"개까지 열 수 있습니다");return;}
-  pendingNewTab=true;
-  show("home");
+  go("home");pendingNewTab=true;NAV[navAt].nt=1;
   toast("새 탭에서 읽을 책과 장을 선택하세요");
 }
 
@@ -683,7 +683,82 @@ function show(view){
   document.querySelectorAll("#nav button").forEach(function(b){
     b.classList.toggle("on",b.dataset.nav===navMap[view]);
   });
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);shown=screenKey(screenNow(view));
+}
+
+/* ================= 화면 기록(휴대폰 뒤로가기) =================
+   NAV = 지나온 화면. 화면 {v:"reader",b,c,t:탭,y:스크롤} 또는 창 {o:"map"}. 브라우저 기록과 한 칸씩 맞춘다.
+   - 사용자가 눌러 더 들어갈 때만 쌓는다(go, overlay). 장 넘기기와 탭 바꾸기는 지금 칸만 바꾼다(go(v,true)).
+   - 뒤로가기는 popstate 한 곳에서 처리한다. 닫기 단추도 dismiss()로 같은 길을 쓴다. */
+var NAV=[{v:"home"}],navAt=0,navId=String(Date.now())+Math.random(),navHist=true,shown="";
+var OVERLAYS={   // 창 이름: 숨기는 함수
+  map:function(){hideMap();},place:function(){closePlace();},person:function(){closePerson();},
+  ref:function(){closeRefs();},set:function(){closeSettings();},cap:function(){capCloseModal();}
+};
+function navWrite(replace){
+  if(!navHist)return;
+  try{history[replace?"replaceState":"pushState"]({n:navAt,s:navId},"");}catch(e){navHist=false;}
+}
+function navStart(){
+  NAV=[{v:"home"}];navAt=0;
+  try{history.scrollRestoration="manual";}catch(e){}
+  navWrite(true);
+}
+function navKeepScroll(){if(NAV[navAt].v)NAV[navAt].y=window.scrollY;}
+function navAdd(e,replace){
+  if(!replace)navAt++;
+  NAV[navAt]=e;if(!replace)NAV.length=navAt+1;navWrite(replace);
+}
+function screenKey(e){return e.v+(e.v==="chapter"?":"+e.b:e.v==="reader"?":"+e.b+":"+e.c+":"+e.t:"");}
+function screenNow(view){
+  var e={v:view};
+  if(view==="chapter"||view==="reader")e.b=state.book;
+  if(view==="reader"){e.c=state.ch;e.t=tabs[curTab].id;}
+  return e;
+}
+// 화면 옮기기. replace면 뒤로가기 칸을 늘리지 않는다
+function go(view,replace){
+  navKeepScroll();show(view);
+  var e=screenNow(view);
+  if(!replace&&NAV[navAt].v&&screenKey(NAV[navAt])===screenKey(e)){NAV[navAt]=e;return;}
+  navAdd(e,replace);
+}
+function navBack(){if(navHist)history.back();else if(navAt>0)navTo(navAt-1);}
+function goHome(){   // 아래 '성경' 단추: 첫 화면까지 한 번에
+  pendingNewTab=false;
+  if(navAt===0){show("home");return;}
+  if(!navHist){navTo(0);return;}
+  history.go(-navAt);
+  setTimeout(function(){   // 기록이 너무 길어 브라우저가 앞부분을 버렸으면 여기를 첫 화면으로 삼는다
+    if(navAt>0&&state.view!=="home"){NAV=[{v:"home"}];navAt=0;show("home");navWrite(true);}
+  },500);
+}
+function goUp(){     // 머리의 ‹ 단추: 본문 → 장 고르기 → 책 고르기
+  var prev=NAV[navAt-1],want=state.view==="reader"?"chapter":"home";
+  if(prev&&prev.v===want&&(want==="home"||prev.b===state.book)){navBack();return;}
+  if(want==="chapter")go("chapter",true);else goHome();
+}
+function overlay(name,replace){navKeepScroll();navAdd({o:name},replace);}
+function dismiss(name){if(NAV[navAt].o===name)navBack();else OVERLAYS[name]();}
+function navTo(n){
+  navAt=n;var e=NAV[n],i=n;
+  while(NAV[i].o)i--;                       // 창이면 그 아래에 깔린 화면
+  Object.keys(OVERLAYS).forEach(function(k){if(k!==e.o)OVERLAYS[k]();});
+  var s=NAV[i];
+  if(screenKey(s)!==shown){
+    pendingNewTab=!!s.nt;
+    if(s.b!=null)state.book=s.b;
+    if(s.c!=null)state.ch=s.c;
+    if(s.t!=null)tabs.forEach(function(x,k){if(x.id===s.t)curTab=k;});
+    show(s.v);window.scrollTo(0,s.y||0);
+  }
+  if(e.o==="map")reopenMap();               // 지도는 보던 그대로 다시 연다(다른 창은 앞으로 가기로는 되살리지 않음)
+}
+function navPop(ev){
+  var s=ev.state;
+  if(!s||s.s!==navId){if(s&&s.s)history.back();return;}   // 새로고침 전에 쌓인 칸은 건너뛴다
+  if(NAV[s.n])navTo(s.n);
+  else if(s.n!==navAt)history.go(navAt-s.n);   // 이미 버린 칸이면 제자리로
 }
 
 /* ================= 홈 ================= */
@@ -693,14 +768,14 @@ function renderBooks(){
   for(var i=from;i<to;i++){(function(i){
     var b=document.createElement("button");
     b.innerHTML=esc(BOOKS[i][0])+'<span class="ch">'+BOOKS[i][2]+"장</span>";
-    b.onclick=function(){state.book=i;show("chapter");};
+    b.onclick=function(){state.book=i;go("chapter");};
     g.appendChild(b);
   })(i);}
   var pos=load("pos",null);
   if(pos&&BIBLE){
     $("contCard").classList.remove("hidden");
     $("contRef").textContent=refStr(pos.b,pos.c);
-    $("contGo").onclick=function(){state.book=pos.b;state.ch=pos.c;show("reader");};
+    $("contGo").onclick=function(){state.book=pos.b;state.ch=pos.c;go("reader");};
   }
 }
 function renderChapters(){
@@ -711,9 +786,10 @@ function renderChapters(){
     b.onclick=function(){
       state.ch=i;
       if(pendingNewTab){
-        tabs.push({b:state.book,c:state.ch});curTab=tabs.length-1;pendingNewTab=false;
+        tabs.push({b:state.book,c:state.ch,id:++tabSeq});curTab=tabs.length-1;pendingNewTab=false;
+        NAV.forEach(function(e){e.nt=0;});   // 뒤로 가서 다시 고르면 방금 만든 탭을 바꾼다
       }
-      show("reader");
+      go("reader");
     };
     g.appendChild(b);
   })(i);}
@@ -747,7 +823,7 @@ function renderVerses(){
   $("nextCh").disabled=(state.book===65&&state.ch===BIBLE[65].length-1);
   store("pos",{b:state.book,c:state.ch});
   // 현재 탭 위치 동기화
-  tabs[curTab]={b:state.book,c:state.ch};
+  tabs[curTab].b=state.book;tabs[curTab].c=state.ch;
   pendingNewTab=false;
   tabsSave();renderTabBar();
 }
@@ -755,7 +831,7 @@ function moveCh(dir){
   var b=state.book,c=state.ch+dir;
   if(c<0){if(b===0)return;b--;c=BIBLE[b].length-1;}
   else if(c>=BIBLE[b].length){if(b===65)return;b++;c=0;}
-  state.book=b;state.ch=c;show("reader");
+  state.book=b;state.ch=c;go("reader",true);
 }
 
 /* ================= 선택/액션 ================= */
@@ -925,6 +1001,7 @@ function captureChapter(){
   $("capShare").classList.toggle("hidden",!(navigator.share));
   $("capDim").classList.remove("hidden");
   $("capModal").classList.remove("hidden");
+  overlay("cap");
 }
 function capFileName(i){
   var base=BOOKS[state.book][0]+"_"+(state.ch+1)+"장";
@@ -1501,14 +1578,15 @@ function mapPick(at,ri,fromList){
   html+='<div class="mapBtns"><button class="mapZoomIn">가까이 보기</button><a target="_blank" rel="noopener" href="'+mapUrl(it.lat,it.lon)+'">구글지도에서 오늘날 모습 ↗</a></div>';
   more.innerHTML=html;
   more.querySelectorAll(".mapVerse").forEach(function(b){b.onclick=function(){
-    var r=row.refs[+b.dataset.i];closeMap();state.book=r[0];state.ch=r[1];show("reader");scrollToVerse(r[2]);
+    var r=row.refs[+b.dataset.i];hideMap();state.book=r[0];state.ch=r[1];go("reader");scrollToVerse(r[2]);   // 뒤로가기로 지도에 돌아온다
   };});
   more.querySelector(".mapZoomIn").onclick=function(){mapGo(it.lon,-mercY(it.lat),Math.max(MV.k*2.2,220));};
   $("mapList").scrollTop=Math.max(0,row.el.offsetTop-6);
   var p=mapPt(it.lat,it.lon);
   if(p[0]<50||p[1]<40||p[0]>MV.w-90||p[1]>MV.h-40)mapGo(it.lon,-mercY(it.lat),MV.k);else mapDraw();
 }
-function openMap(name){
+function openMap(name,replace){
+  overlay("map",replace);
   var sel=$("mapSel");
   sel.innerHTML='<option value="ch">'+esc(refStr(state.book,state.ch))+" 지명</option><optgroup label=\"성경 여정\">"+
     JOURNEYS.map(function(j,i){return '<option value="'+i+'">'+esc(j.t)+"</option>";}).join("")+"</optgroup>";
@@ -1519,7 +1597,8 @@ function openMap(name){
     mapFrame([it,{lat:GEO_ORIGIN[0],lon:GEO_ORIGIN[1]}],SPAN_PLACE,true);mapPick(i);return true;
   });
 }
-function closeMap(){clearTimeout(MV.tm);$("mapView").classList.add("hidden");document.body.classList.remove("noScroll");}
+function hideMap(){clearTimeout(MV.tm);$("mapView").classList.add("hidden");document.body.classList.remove("noScroll");}
+function reopenMap(){$("mapView").classList.remove("hidden");document.body.classList.add("noScroll");mapSize();mapClamp();mapDraw();}
 function bindMap(){
   var cv=$("mapCanvas"),P={},down=null,pinch=null;
   function at(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
@@ -1551,8 +1630,8 @@ function bindMap(){
   cv.addEventListener("wheel",function(e){e.preventDefault();var p=at(e);mapZoom(Math.pow(1.0016,-e.deltaY),p[0],p[1]);},{passive:false});
   $("mapIn").onclick=function(){mapZoom(1.6);};$("mapOut").onclick=function(){mapZoom(1/1.6);};$("mapAll").onclick=function(){mapFit();};
   $("mapSel").onchange=function(){mapMode(this.value);};
-  $("mapClose").onclick=closeMap;
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("mapView").classList.contains("hidden"))closeMap();});
+  $("mapClose").onclick=function(){dismiss("map");};
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&NAV[navAt].o)navBack();});
   window.addEventListener("resize",function(){if(!$("mapView").classList.contains("hidden")){mapSize();mapClamp();mapDraw();}});
 }
 
@@ -1564,10 +1643,11 @@ function openPlacePopup(name){
   var p=PLACE_MAP[name];if(!p)return;
   $("placeTitle").textContent=name;
   $("placeBody").textContent=p[3]+" · "+distText(p[1],p[2]);
-  $("placeIn").onclick=function(){closePlace();openMap(name);};
+  $("placeIn").onclick=function(){closePlace();openMap(name,NAV[navAt].o==="place");};
   $("placeMap").href=mapUrl(p[1],p[2]);
   $("placeDim").classList.remove("hidden");
   $("placeModal").classList.remove("hidden");
+  overlay("place");
 }
 function closePlace(){
   $("placeDim").classList.add("hidden");
@@ -1584,6 +1664,7 @@ function openPersonPopup(name){
   $("personBody").innerHTML=rows;
   $("personDim").classList.remove("hidden");
   $("personModal").classList.remove("hidden");
+  overlay("person");
 }
 function closePerson(){
   $("personDim").classList.add("hidden");
@@ -1676,7 +1757,7 @@ function renderRefs(){
     box.appendChild(item);
   });
 }
-function openRefs(){renderRefs();$("refDim").classList.remove("hidden");$("refModal").classList.remove("hidden");}
+function openRefs(){renderRefs();$("refDim").classList.remove("hidden");$("refModal").classList.remove("hidden");overlay("ref");}
 function closeRefs(){$("refDim").classList.add("hidden");$("refModal").classList.add("hidden");}
 
 /* ================= 검색 ================= */
@@ -1707,7 +1788,7 @@ function doSearch(){
     var div=document.createElement("div");div.className="resItem";
     var txt=esc(BIBLE[b][c][v]).split(esc(q)).join("<mark>"+esc(q)+"</mark>");
     div.innerHTML='<div class="ref">'+esc(BOOKS[b][0])+" "+(c+1)+":"+(v+1)+'</div><div class="txt">'+txt+"</div>";
-    div.onclick=function(){state.book=b;state.ch=c;show("reader");scrollToVerse(v);};
+    div.onclick=function(){state.book=b;state.ch=c;go("reader");scrollToVerse(v);};
     frag.appendChild(div);
   });
   box.appendChild(frag);
@@ -1736,7 +1817,7 @@ function renderBookmarks(){
       all=all.filter(function(y){return !(y.b===x.b&&y.c===x.c&&y.v===x.v);});
       store("bkm",all);renderBookmarks();toast("삭제되었습니다");
     };
-    div.onclick=function(){state.book=x.b;state.ch=x.c;show("reader");scrollToVerse(x.v);};
+    div.onclick=function(){state.book=x.b;state.ch=x.c;go("reader");scrollToVerse(x.v);};
     box.appendChild(div);
   });
 }
@@ -1759,7 +1840,7 @@ function applyTheme(){
   if(MV.w)mapDraw();
   $("themeSel").value=t;
 }
-function openSettings(){$("dim").classList.remove("hidden");$("settings").classList.remove("hidden");applyFont();$("placeSel").value=placesOn()?"on":"off";$("personSel").value=peopleOn()?"on":"off";}
+function openSettings(){$("dim").classList.remove("hidden");$("settings").classList.remove("hidden");applyFont();$("placeSel").value=placesOn()?"on":"off";$("personSel").value=peopleOn()?"on":"off";overlay("set");}
 function closeSettings(){$("dim").classList.add("hidden");$("settings").classList.add("hidden");}
 function exportOffline(){
   idbGet("krv").then(function(raw){
@@ -1790,11 +1871,8 @@ function resetData(){
 function bindEvents(){
   $("tabOT").onclick=function(){state.tab=0;$("tabOT").classList.add("on");$("tabNT").classList.remove("on");renderBooks();};
   $("tabNT").onclick=function(){state.tab=1;$("tabNT").classList.add("on");$("tabOT").classList.remove("on");renderBooks();};
-  $("backBtn").onclick=function(){
-    if(state.view==="reader")show("chapter");
-    else if(state.view==="chapter")show("home");
-    else show("home");
-  };
+  $("backBtn").onclick=goUp;
+  window.addEventListener("popstate",navPop);
   $("prevCh").onclick=function(){moveCh(-1);};
   $("nextCh").onclick=function(){moveCh(1);};
   $("fPlus").onclick=function(){changeFont(1);};
@@ -1808,19 +1886,19 @@ function bindEvents(){
   $("capCh").onclick=captureChapter;
   $("geoCh").onclick=function(){openMap();};
   bindMap();
-  $("placeClose").onclick=closePlace;
-  $("placeDim").onclick=closePlace;
-  $("placeMap").onclick=closePlace;   // 지도 새 탭으로 열고 팝업은 닫기
-  $("personClose").onclick=closePerson;
-  $("personDim").onclick=closePerson;
+  $("placeClose").onclick=function(){dismiss("place");};
+  $("placeDim").onclick=function(){dismiss("place");};
+  $("placeMap").onclick=function(){dismiss("place");};   // 지도 새 탭으로 열고 팝업은 닫기
+  $("personClose").onclick=function(){dismiss("person");};
+  $("personDim").onclick=function(){dismiss("person");};
   $("refCh").onclick=openRefs;
-  $("refClose").onclick=closeRefs;
-  $("refDim").onclick=closeRefs;
+  $("refClose").onclick=function(){dismiss("ref");};
+  $("refDim").onclick=function(){dismiss("ref");};
   $("capCopy").onclick=capCopyImg;
   $("capShare").onclick=capShareImg;
   $("capSave").onclick=capSaveImg;
-  $("capClose").onclick=capCloseModal;
-  $("capDim").onclick=capCloseModal;
+  $("capClose").onclick=function(){dismiss("cap");};
+  $("capDim").onclick=function(){dismiss("cap");};
   $("abBkm").onclick=toggleBkm;
   $("abCopy").onclick=copySel;
   $("abCancel").onclick=clearSel;
@@ -1837,12 +1915,11 @@ function bindEvents(){
     b.onclick=function(){
       var n=b.dataset.nav;
       if(n==="settings"){openSettings();return;}
-      if(n==="bible")show("home");
-      if(n==="search")show("search");
-      if(n==="bookmark")show("bookmark");
+      if(n==="bible")goHome();
+      else go(n,state.view==="search"||state.view==="bookmark");   // 검색과 북마크 사이는 칸을 늘리지 않음
     };
   });
-  $("dim").onclick=closeSettings;
+  $("dim").onclick=function(){dismiss("set");};
   $("themeSel").onchange=function(){store("theme",this.value);applyTheme();};
   $("placeSel").onchange=function(){store("showPlaces",this.value);if(state.view==="reader")renderVerses();};
   $("personSel").onchange=function(){store("showPeople",this.value);if(state.view==="reader")renderVerses();};
@@ -1855,8 +1932,7 @@ function initApp(){
   $("loadView").classList.add("hidden");
   $("app").classList.remove("hidden");
   applyFont();
-  renderBooks();
-  show("home");
+  navStart();show("home");
 }
 function boot(){
   bindEvents();
