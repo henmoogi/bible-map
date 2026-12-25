@@ -251,6 +251,11 @@ body.dark #placeModal .capBtns #placeIn{color:#181a20;}
 .refBody .b-bible{background:var(--accent-soft);color:var(--accent);}
 .refBody .b-trad{background:#f0e2cf;color:#8a5a1f;}
 body.dark .refBody .b-trad{background:#4a3a22;color:#e0b878;}
+#newVer{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:59;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:8px;
+  background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.22);}
+#newVer span{flex:1;}
+#newVerGo{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;border-radius:9px;padding:11px 14px;}
+#newVerX{width:40px;height:40px;color:var(--sub);}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:60;
   background:rgba(30,30,30,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:85%;text-align:center;}
 </style>
@@ -421,7 +426,7 @@ body.dark .refBody .b-trad{background:#4a3a22;color:#e0b878;}
     <div class="ctl"><button class="sbtn" id="resetBtn">삭제</button></div>
   </div>
   <div class="setRow">
-    <div class="desc" style="width:100%;">본문: 성경전서 개역한글판(대한성서공회, 1961년 발행). 저작재산권 보호기간이 끝난 번역본입니다.</div>
+    <div class="desc" style="width:100%;">본문: 성경전서 개역한글판(대한성서공회, 1961년 발행). 저작재산권 보호기간이 끝난 번역본입니다.<br>앱 판: <span id="appVer"></span></div>
   </div>
 </div>
 
@@ -486,6 +491,8 @@ body.dark .refBody .b-trad{background:#4a3a22;color:#e0b878;}
   <div class="capBtns"><button id="refClose">닫기</button></div>
 </div>
 
+<div id="newVer" class="hidden" role="status"><span>새 판이 나왔습니다</span><button id="newVerGo">지금 바꾸기</button><button id="newVerX" aria-label="알림 닫기">✕</button></div>
+
 <div id="toast"></div>
 
 <script>
@@ -508,6 +515,8 @@ var BOOKS=[
 ["요한이서","요이",1],["요한삼서","요삼",1],["유다서","유",1],["요한계시록","계",22]
 ];
 // 원본 저장소가 2026-09-24 파일 이름을 바꿔(ko_ko.json → ko_krv.json) 받기가 끊긴 적이 있어 고정 버전으로 받는다.
+// 공개할 때마다 바꾼다. 설정 맨 아래에 보여, 어느 판을 보고 있는지 알 수 있다.
+var APP_VER="2026-12-25 4판";
 var DATA_VER="df0860fe0921b5b899d1b554041900ab072cd4c4";
 var DATA_URLS=[
 "https://cdn.jsdelivr.net/gh/thiagobodruk/bible@"+DATA_VER+"/json/ko_krv.json",
@@ -1927,6 +1936,9 @@ function bindEvents(){
   $("resetBtn").onclick=resetData;
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
   $("dlBtn").onclick=startDownload;
+  $("appVer").textContent=APP_VER;
+  $("newVerGo").onclick=function(){location.reload();};
+  $("newVerX").onclick=function(){$("newVer").classList.add("hidden");};
 }
 function initApp(){
   $("loadView").classList.add("hidden");
@@ -1946,6 +1958,7 @@ function boot(){
   $("actionBar").classList.add("hidden");
   $("capDim").classList.add("hidden");
   $("capModal").classList.add("hidden");
+  $("newVer").classList.add("hidden");
   $("mapView").classList.add("hidden");
   document.body.classList.remove("noScroll");
   $("placeDim").classList.add("hidden");
@@ -1980,6 +1993,14 @@ boot();
 // 호스팅(https) 환경에서만 서비스워커 등록 → 오프라인 지원
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register("sw.js").catch(function(){});
+  // 저장본이 새 판으로 바뀌면 알린다. 앱을 켜 둔 채 오래 있다 돌아왔을 때도 한 번 확인한다.
+  navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.bible==="new")$("newVer").classList.remove("hidden");});
+  var verSeen=Date.now();
+  document.addEventListener("visibilitychange",function(){
+    var c=navigator.serviceWorker.controller;
+    if(document.hidden||!c||Date.now()-verSeen<600000)return;
+    verSeen=Date.now();c.postMessage({bible:"check"});
+  });
 }
 </script>
 </body>
