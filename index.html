@@ -171,10 +171,10 @@ body.dark .verse .word{text-decoration-color:#7fc49a;}
 /* 지도 */
 :root{--map-sea:#cfe1ea;--map-land:#f4eddb;--map-coast:#b8ae8f;--map-river:#8db6ca;--map-ink:#2b2b2b;--map-halo:#fffdf7;
   --map-pin:#4a5d8a;--map-route:#b0472f;--map-road:#a3631a;
-  --map-g-king:#5f9e68;--map-g-arch:#cf6a2c;--map-g-anti:#e3ab1d;--map-g-phil:#8576dd;--map-g-gov:#cc5350;--map-g-sal:#c9679a;--map-g-rome:#c4bdaa;--map-water-ink:#4b7a92;--map-faint:#8d8468;}
+  --map-g-king:#5f9e68;--map-g-arch:#cf6a2c;--map-g-anti:#e3ab1d;--map-g-phil:#8576dd;--map-g-gov:#cc5350;--map-g-sal:#c9679a;--map-g-rome:#c4bdaa;--map-g-leah:#e3ab1d;--map-g-rach:#8576dd;--map-g-bilh:#d4622f;--map-g-zilp:#0a9088;--map-water-ink:#4b7a92;--map-faint:#8d8468;}
 body.dark{--map-sea:#15212b;--map-land:#322f27;--map-coast:#5f5843;--map-river:#3f6478;--map-ink:#f0ece2;--map-halo:#1b1d22;
   --map-pin:#8ba3d4;--map-route:#f0906f;--map-road:#e0ab55;
-  --map-g-king:#3f7a49;--map-g-arch:#b9561c;--map-g-anti:#b98f1b;--map-g-phil:#7a69d6;--map-g-gov:#b8433f;--map-g-sal:#a84a7c;--map-g-rome:#565246;--map-water-ink:#7ba6bb;--map-faint:#a39a7e;}
+  --map-g-king:#3f7a49;--map-g-arch:#b9561c;--map-g-anti:#b98f1b;--map-g-phil:#7a69d6;--map-g-gov:#b8433f;--map-g-sal:#a84a7c;--map-g-rome:#565246;--map-g-leah:#bf9824;--map-g-rach:#7a69d6;--map-g-bilh:#b9561c;--map-g-zilp:#0a9088;--map-water-ink:#7ba6bb;--map-faint:#a39a7e;}
 body.noScroll{overflow:hidden;}
 #mapView{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;}
 #mapTop{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--border);}
@@ -213,6 +213,12 @@ body.dark .realmTabs button.on{color:#181a20;}
 .realmName .g-gov{background:var(--map-g-gov);}
 .realmName .g-sal{background:var(--map-g-sal);}
 .realmName .g-rome{background:var(--map-g-rome);}
+.realmName .g-leah{background:var(--map-g-leah);}
+.realmName .g-rach{background:var(--map-g-rach);}
+.realmName .g-bilh{background:var(--map-g-bilh);}
+.realmName .g-zilp{background:var(--map-g-zilp);}
+.realmHd{font-size:13px;font-weight:700;color:var(--sub);padding:14px 2px 2px;}
+.realmHd .lk{color:var(--accent);font-weight:700;font-size:12px;background:var(--accent-soft);border-radius:8px;padding:4px 8px;margin-left:4px;}
 .roadInfo p{margin:0 0 7px;color:var(--text);}
 .roadInfo i{font-style:normal;font-weight:700;color:var(--map-road);margin-right:5px;}
 .mapRow{border-bottom:1px solid var(--border);}
@@ -640,7 +646,7 @@ var BOOKS=[
 ];
 // 원본 저장소가 2026-09-24 파일 이름을 바꿔(ko_ko.json → ko_krv.json) 받기가 끊긴 적이 있어 고정 버전으로 받는다.
 // 공개할 때마다 바꾼다. 설정 맨 아래에 보여, 어느 판을 보고 있는지 알 수 있다.
-var APP_VER="2026-12-25 8판";
+var APP_VER="2026-12-25 9판";
 var DATA_VER="df0860fe0921b5b899d1b554041900ab072cd4c4";
 var DATA_URLS=[
 "https://cdn.jsdelivr.net/gh/thiagobodruk/bible@"+DATA_VER+"/json/ko_krv.json",
@@ -1569,7 +1575,7 @@ var ROADS=[
    "J:33.1:32.6"은 바탕 지도의 요단강 선을 그 위도 사이만큼 그대로 쓴다는 뜻이다. 바다와 호수로 나간 부분은 그릴 때 잘린다. */
 var LANDS={
 gal:{n:"갈릴리",at:[[32.87,35.36],[32.96,35.40],[32.76,35.28],[32.66,35.33]],p:["J:33.1:32.66",[32.60,35.47],[32.56,35.38],[32.58,35.28],[32.63,35.17],[32.70,35.11],[32.79,35.14],[32.87,35.19],[32.95,35.22],[33.03,35.26],[33.09,35.34],[33.12,35.45]]},
-sam:{n:"사마리아",at:[[32.30,35.17],[32.42,35.13],[32.30,35.02],[32.40,35.05],[32.20,35.12]],p:[[32.57,34.6],[32.57,34.98],[32.63,35.17],[32.58,35.28],[32.56,35.38],[32.45,35.42],[32.36,35.50],"J:32.36:32.1",[32.07,35.40],[32.06,35.25],[32.10,35.06],[32.17,34.95],[32.20,34.5]]},
+sam:{n:"사마리아",at:[[32.30,35.17],[32.42,35.13],[32.30,35.02],[32.40,35.05],[32.20,35.12],[32.42,35.02],[32.44,35.14],[32.40,34.96]],p:[[32.57,34.6],[32.57,34.98],[32.63,35.17],[32.58,35.28],[32.56,35.38],[32.45,35.42],[32.36,35.50],"J:32.36:32.1",[32.07,35.40],[32.06,35.25],[32.10,35.06],[32.17,34.95],[32.20,34.5]]},
 jud:{n:"유대",at:[[31.70,35.07],[31.95,35.12],[31.90,35.02],[31.68,35.18],[31.64,35.20]],p:[[32.20,34.5],[32.17,34.95],[32.10,35.06],[32.06,35.25],[32.07,35.40],"J:32.1:31.76",[31.60,35.47],[31.42,35.45],[31.42,35.33],[31.48,35.20],[31.57,35.08],[31.62,34.92],[31.70,34.82],[31.82,34.83],[31.97,34.76],[32.00,34.4]]},
 idu:{n:"이두매",at:[[31.33,35.0]],p:[[31.42,35.45],[31.42,35.33],[31.48,35.20],[31.57,35.08],[31.62,34.92],[31.70,34.82],[31.64,34.74],[31.50,34.66],[31.34,34.58],[31.24,34.62],[31.18,34.80],[31.13,35.00],[31.13,35.25],[31.20,35.38],[31.28,35.46]]},
 jam:{n:"얌니아",at:[[31.85,34.70]],small:1,p:[[32.00,34.4],[31.97,34.76],[31.82,34.83],[31.70,34.82],[31.72,34.70],[31.74,34.3]]},
@@ -1617,7 +1623,70 @@ var REALMS=[
     {c:"rome",n:"로마의 시리아 속주와 자치 도시",s:"로마",l:"phe dec asc gaz",d:"",v:[]}],
  p:[["예루살렘",31.78,35.23,"행23:11"],["안디바드리",32.10,34.93,"행23:31",0,"","밤새 호송해 쉰 곳"],["가이사랴",32.50,34.89,"행23:33",0,"","바울이 두 해 동안 갇힌 곳"]]}
 ];
-REALMS.forEach(function(G){G.own={};G.r.forEach(function(x,i){x.l=x.l.split(" ");x.l.forEach(function(k){G.own[k]=i;});});});
+/* ===== 열두 지파의 땅과 도피성(구약) =====
+   땅은 위 LANDS에 t_로 시작하는 이름으로 더한다. 경계는 여호수아 13~19장의 경계 마을과 성읍 목록을 보고, 알려진 자리로 어림해 새로 그렸다.
+   in:1은 다른 땅 안에 들어 있어 그 위에 덧그리는 땅(유다 안의 시므온, 납달리 안으로 옮겨 간 단). */
+(function(T){Object.keys(T).forEach(function(k){LANDS[k]=T[k];});})({
+t_reu:{n:"르우벤",at:[[31.62,35.78],[31.67,35.80],[31.58,35.82]],p:["J:31.80:31.76",[31.62,35.53],[31.46,35.53],[31.46,35.62],[31.455,35.80],[31.41,35.92],[31.50,36.05],[31.72,36.05],[31.85,35.95],[31.87,35.86],[31.82,35.80],[31.805,35.70],[31.80,35.62]]},
+t_gad:{n:"갓",at:[[32.10,35.73],[32.02,35.72],[32.32,35.73],[31.95,35.70]],p:["J:32.70:31.80",[31.80,35.62],[31.805,35.70],[31.82,35.80],[31.87,35.86],[31.94,35.85],[32.05,35.85],[32.17,35.88],[32.25,36.02],[32.40,36.16],[32.52,36.12],[32.56,36.02],[32.47,35.95],[32.33,35.82],[32.24,35.72],[32.35,35.62],[32.55,35.60],[32.69,35.60]]},
+t_mne:{n:"므낫세",sub:"동쪽 반",at:[[32.88,36.05],[32.95,35.98],[32.72,36.02],[33.02,35.98]],p:["J:33.26:32.70",[32.69,35.60],[32.55,35.60],[32.35,35.62],[32.24,35.72],[32.33,35.82],[32.47,35.95],[32.56,36.02],[32.52,36.12],[32.40,36.16],[32.35,36.30],[32.42,36.75],[32.90,36.80],[33.15,36.35],[33.40,35.95],[33.36,35.76],[33.27,35.64]]},
+t_jud:{n:"유다",at:[[31.62,35.00],[31.64,34.98],[31.66,34.94],[31.42,35.25],[31.45,34.98]],p:["J:31.78:31.76",[31.60,35.47],[31.30,35.47],[31.05,35.42],[30.95,35.38],[30.89,35.13],[30.78,35.00],[30.60,34.62],[30.57,34.42],[30.72,34.22],[31.13,33.80],[31.35,33.75],[31.40,34.05],[31.20,34.25],[31.22,34.42],[31.35,34.55],[31.46,34.68],[31.60,34.78],[31.70,34.89],[31.80,34.88],[31.785,34.91],[31.747,34.975],[31.78,35.05],[31.81,35.10],[31.795,35.19],[31.765,35.23],[31.77,35.27],[31.82,35.36],[31.805,35.50]]},
+t_sim:{n:"시므온",at:[[31.35,34.80],[31.37,34.80],[31.20,34.62],[31.20,34.72],[31.14,34.76],[31.30,34.72]],"in":1,p:[[31.22,34.42],[31.35,34.55],[31.46,34.68],[31.40,34.88],[31.33,34.98],[31.24,35.08],[31.10,35.02],[31.04,34.80],[31.10,34.55]]},
+t_ben:{n:"베냐민",at:[[31.91,35.29],[31.88,35.30],[31.90,35.20],[31.87,35.16],[31.92,35.30]],p:["J:31.90:31.76",[31.805,35.50],[31.82,35.36],[31.77,35.27],[31.765,35.23],[31.795,35.19],[31.81,35.10],[31.885,35.085],[31.915,35.13],[31.935,35.22],[31.96,35.31],[31.885,35.42]]},
+t_eph:{n:"에브라임",at:[[32.04,35.10],[32.05,35.03],[32.08,35.04],[32.08,35.00],[32.09,34.98],[32.01,35.16],[32.10,35.12]],p:[[32.10,34.5],[32.09,34.92],[31.97,35.02],[31.885,35.085],[31.915,35.13],[31.935,35.22],[31.96,35.31],[31.885,35.42],"J:31.90:31.95",[31.95,35.50],[32.03,35.44],[32.15,35.385],[32.19,35.36],[32.235,35.31],[32.235,35.25],[32.12,35.23],[32.15,35.10],[32.13,34.97],[32.17,34.5]]},
+t_mnw:{n:"므낫세",sub:"서쪽 반",at:[[32.36,35.13],[32.34,35.06],[32.40,35.20],[32.44,35.08]],p:[[32.17,34.5],[32.13,34.97],[32.15,35.10],[32.12,35.23],[32.235,35.25],[32.235,35.31],[32.19,35.36],[32.15,35.385],[32.03,35.44],[31.95,35.50],"J:31.95:32.53",[32.53,35.47],[32.49,35.42],[32.47,35.31],[32.50,35.27],[32.60,35.21],[32.635,35.14],[32.62,35.02],[32.65,34.93],[32.66,34.5]]},
+t_dan:{n:"단",at:[[31.95,34.86],[31.99,34.86],[31.92,34.92]],p:[[31.95,34.4],[31.86,34.74],[31.82,34.80],[31.80,34.88],[31.785,34.91],[31.747,34.975],[31.78,35.05],[31.81,35.10],[31.885,35.085],[31.97,35.02],[32.09,34.92],[32.10,34.5]]},
+t_iss:{n:"잇사갈",at:[[32.59,35.42],[32.61,35.40],[32.57,35.36]],p:[[32.635,35.14],[32.60,35.21],[32.50,35.27],[32.47,35.31],[32.49,35.42],[32.53,35.47],"J:32.53:32.69",[32.695,35.47],[32.695,35.40],[32.688,35.322],[32.65,35.235],[32.65,35.095]]},
+t_zeb:{n:"스불론",at:[[32.74,35.24],[32.76,35.25],[32.72,35.22]],p:[[32.65,35.095],[32.65,35.235],[32.688,35.322],[32.695,35.40],[32.76,35.385],[32.81,35.34],[32.82,35.26],[32.79,35.18],[32.72,35.13]]},
+t_nap:{n:"납달리",at:[[32.98,35.44],[33.04,35.43],[32.92,35.43],[33.10,35.43]],p:[[32.695,35.40],[32.695,35.47],"J:32.69:33.26",[33.27,35.64],[33.30,35.55],[33.30,35.42],[33.10,35.33],[32.95,35.30],[32.82,35.26],[32.81,35.34],[32.76,35.385]]},
+t_ash:{n:"아셀",at:[[33.12,35.24],[33.18,35.24],[33.28,35.26],[33.03,35.20],[32.95,35.18]],p:[[32.66,34.5],[32.65,34.93],[32.62,35.02],[32.635,35.14],[32.65,35.095],[32.72,35.13],[32.79,35.18],[32.82,35.26],[32.95,35.30],[33.10,35.33],[33.30,35.42],[33.50,35.46],[33.60,35.47],[33.66,35.0]]},
+t_dn2:{n:"",at:[],"in":1,p:[[33.30,35.55],[33.31,35.70],[33.21,35.70],[33.18,35.63],[33.21,35.57]]},
+t_phl:{n:"블레셋",at:[[31.63,34.66],[31.68,34.70],[31.56,34.62],[31.70,34.58],[31.74,34.52]],p:[[31.95,34.4],[31.86,34.74],[31.82,34.80],[31.80,34.88],[31.70,34.89],[31.60,34.78],[31.46,34.68],[31.35,34.55],[31.22,34.42],[31.20,34.25],[31.40,34.05]]}
+});
+/* 꼴은 REALMS와 같고 더 있는 것: h 묶음 머리글, w 자리 설명, sec 설명 토막, ch 이 지도를 권할 장, out 바깥 나라 이름,
+   soft 땅은 옅게 두고 곳을 앞세움(도피성). 누르면 가장 가까운 도피성까지 거리를 잰다(runTo). */
+var TRIBES=[
+{k:"열두 지파의 땅",t:"열두 지파의 땅",y:"모세와 여호수아가 나눈 땅 · 여호수아 13~19장",ch:"창49 민32 신33 수13 수14 수15 수16 수17 수18 수19 수21 삿1 삿18",
+ d:"요단강 동쪽은 모세가 르우벤, 갓, 므낫세의 절반에게 주었고, 서쪽은 여호수아 때 제비를 뽑아 나누었습니다. 어머니가 같은 지파는 색이 같습니다.",
+ sec:[["왜 열둘인가","레위 지파는 땅을 받지 않았고, 대신 요셉의 두 아들 에브라임과 므낫세가 한 지파씩 되어 열둘이 찹니다. 그래서 요셉이라는 이름의 땅은 없습니다.",["수14:4"]],
+  ["알아둘 점","유다와 베냐민은 경계선이 자세히 적혀 있지만, 시므온과 단처럼 성읍 이름만 적힌 지파도 있습니다. 받은 몫 안에 가나안 사람이 그대로 남아 산 곳도 많습니다.",["삿1:27"]]],
+ foot:"경계는 여호수아 13~19장의 마을 이름과 알려진 자리를 보고 그린 어림이라 지도마다 조금씩 다릅니다. 땅을 누르면 어느 지파인지 나옵니다. 지도 바탕: Natural Earth",
+ pl:"함께 볼 곳",out:[["암몬",31.93,36.12],["모압",31.22,35.75]],
+ r:[{h:"레아의 아들",hv:"창35:23",c:"leah",n:"르우벤",w:"요단강 동쪽, 사해 옆 높은 평지",l:"t_reu",d:"야곱의 맏아들이지만 장자의 몫은 요셉의 자손에게 넘어갔습니다.",v:[["수13:15","르우벤"],["대상5:1","르우벤은 장자라도"]]},
+    {c:"leah",n:"시므온",w:"유다의 땅 안쪽, 브엘세바 둘레",l:"t_sim",d:"유다의 몫이 너무 많아 그 가운데서 떼어 받았습니다.",v:[["수19:1","시므온"],["수19:9","유다 자손의 기업 중에서"]]},
+    {c:"leah",n:"레위",w:"땅 대신 성읍 48곳",l:"",d:"제사와 성막 일을 맡아 땅을 받지 않았습니다. 여러 지파의 땅에 흩어진 성읍과 둘레의 들에서 살았고, 도피성 여섯 곳도 이 성읍들에 듭니다.",v:[["수13:33","레위 지파에게는"],["수21:41","사십 팔 성읍"],["민35:6","도피성으로 여섯 성읍"]]},
+    {c:"leah",n:"유다",w:"남쪽 산지와 광야",l:"t_jud",d:"헤브론과 베들레헴이 이 땅입니다. 다윗과 예수님이 이 지파에서 나셨습니다. 지도 아래쪽으로 가데스 바네아까지 이어집니다.",v:[["수15:1","유다"],["히7:14","유다로 좇아 나신 것이"]]},
+    {c:"leah",n:"잇사갈",w:"이스르엘 골짜기",l:"t_iss",d:"넓은 들판이라 싸움이 자주 벌어졌습니다. 기드온 때 미디안 군대가 진을 친 곳도 이 골짜기입니다.",v:[["수19:17","잇사갈"],["삿6:33","이스르엘 골짜기"]]},
+    {c:"leah",n:"스불론",w:"갈릴리 남쪽의 작은 땅",l:"t_zeb",d:"예수님이 자라신 나사렛이 이 땅에 있습니다. 나사렛이라는 이름은 구약에 나오지 않습니다.",v:[["수19:10","스불론"],["마4:15","스불론 땅"]]},
+    {h:"라헬의 아들",hv:"창35:24",c:"rach",n:"에브라임",w:"요셉의 아들 · 한가운데 산지",l:"t_eph",d:"여호수아가 이 지파 사람이고, 회막을 세운 실로가 이 땅입니다. 뒤에 북쪽 나라 전체를 '에브라임'이라고 부르기도 합니다.",v:[["수16:5","에브라임"],["민13:8","에브라임 지파에서는"],["사7:2","에브라임과 동맹"]]},
+    {c:"rach",n:"므낫세",w:"요셉의 아들 · 요단강 동쪽과 서쪽에 절반씩",l:"t_mnw t_mne",d:"지파의 절반은 강 동쪽 바산과 길르앗에, 절반은 서쪽에 자리 잡았습니다. 성경에 '므낫세 반 지파'라는 말이 나오는 까닭입니다.",v:[["수13:29","므낫세 반 지파"],["수17:5","요단 동편"]]},
+    {c:"rach",n:"베냐민",w:"유다와 에브라임 사이",l:"t_ben",d:"좁지만 여리고와 예루살렘이 몫에 들었습니다. 사울 왕과 사도 바울이 이 지파입니다.",v:[["수18:11","베냐민"],["수18:28","예루살렘"],["빌3:5","베냐민의 지파"]]},
+    {h:"빌하의 아들(라헬의 여종)",hv:"창35:25",c:"bilh",n:"단",w:"욥바 앞 서쪽 땅, 뒤에 북쪽 끝",l:"t_dan t_dn2",d:"아모리 사람에게 밀려 산지로 쫓겨났고, 뒤에 북쪽 끝 라이스를 빼앗아 옮겨 갔습니다. 성경에 자주 나오는 '단에서 브엘세바까지'의 단은 옮겨 간 북쪽 땅입니다. 삼손이 이 지파입니다.",v:[["수19:40","단 자손"],["삿1:34","단 자손을 산지로"],["삿18:29","단이라"],["삿20:1","단에서부터 브엘세바까지"]]},
+    {c:"bilh",n:"납달리",w:"갈릴리 호수 서쪽과 북쪽",l:"t_nap",d:"예수님이 와서 사신 가버나움이 이 땅입니다.",v:[["수19:32","납달리"],["마4:13","가버나움"]]},
+    {h:"실바의 아들(레아의 여종)",hv:"창35:26",c:"zilp",n:"갓",w:"요단강 동쪽 길르앗",l:"t_gad",d:"가축이 많아 목축하기 좋은 강 동쪽 땅을 르우벤과 함께 달라고 했습니다.",v:[["수13:24","갓"],["민32:1","가축의 떼"]]},
+    {c:"zilp",n:"아셀",w:"북쪽 바닷가",l:"t_ash",d:"두로와 시돈까지 몫이었지만 악고와 시돈 사람을 쫓아내지 못했습니다. 아기 예수님을 만난 안나가 이 지파입니다.",v:[["수19:24","아셀"],["삿1:31","시돈"],["눅2:36","아셀 지파"]]},
+    {h:"블레셋 사람이 그대로 산 땅",c:"rome",n:"블레셋",w:"가사, 아스돗, 아스글론, 가드, 에그론",l:"t_phl",d:"유다의 몫에 들었지만 여호수아 때 '남은 땅'으로 적혀 있습니다. 유다가 세 성읍을 얻은 적도 있으나, 블레셋은 사울과 다윗 때까지 이스라엘과 싸웁니다.",v:[["수13:3","블레셋"],["수15:47","가사"],["삿1:18","가사"]]}],
+ p:[["단",33.25,35.65,"삿18:29",0,"","단 지파가 옮겨 간 북쪽 끝. 본래 이름은 라이스"],["실로",32.06,35.29,"수18:1",0,"","회막을 세우고 일곱 지파의 땅을 제비 뽑은 곳"],["예루살렘",31.78,35.23,"수18:28",0,"","베냐민과 유다의 경계. 다윗 때까지 여부스 사람이 살았음"],["헤브론",31.53,35.10,"수14:13",0,"","갈렙이 받은 성"],["브엘세바",31.24,34.84,"수19:2"]]},
+{k:"도피성",t:"도피성 여섯 곳",y:"실수로 사람을 죽인 사람이 피하던 성 · 민수기 35장, 여호수아 20장",ch:"출21 민35 신4 신19 수20 수21 대상6",soft:1,
+ d:"요단강 서쪽에 세 곳, 동쪽에 세 곳을 두었습니다. 지도의 아무 땅이나 눌러 보세요. 그곳에서 가장 가까운 도피성까지 거리를 재 줍니다.",
+ sec:[["누가 피했나","미워하는 마음 없이 실수로 사람을 죽인 사람입니다. 함께 나무를 베다 도끼날이 빠져 이웃이 죽은 일을 예로 듭니다. 이스라엘 사람뿐 아니라 함께 사는 외국인도 피할 수 있었습니다.",["신19:5","민35:15"]],
+  ["누구를 피했나","죽은 사람의 원수를 갚는 가까운 친족입니다. 성경에는 '피를 보수하는 자'로 나옵니다.",["민35:19","수20:3"]],
+  ["어떻게 했나","성문 앞에서 장로들에게 사정을 말하면 받아 주었고, 회중이 재판해 일부러 죽였는지 가렸습니다. 일부러 죽인 사람은 보호받지 못했습니다.",["수20:4","민35:24","신19:11"]],
+  ["언제 돌아갔나","대제사장이 죽으면 집으로 돌아갔습니다. 그 전에 성 밖으로 나갔다가 붙잡히면 보호받지 못했습니다.",["민35:25","민35:27","민35:28"]],
+  ["왜 여섯 곳인가","가는 길이 멀면 붙잡혀 죽을 수 있어서, 땅을 셋으로 나누고 길을 닦게 했습니다. 여섯 곳 모두 레위 사람의 성읍입니다.",["신19:3","신19:6","민35:6"]],
+  ["신약에서","히브리서의 '피하여 가는 우리'라는 말에서 도피성을 떠올려 읽는 사람이 많습니다.",["히6:18"]]],
+ foot:"도피성 가운데 골란과 베셀은 자리가 분명하지 않아 유력한 후보지에 표시했습니다. 거리는 곧은 거리라 실제 길은 더 멉니다. 지파 경계는 어림입니다. 지도 바탕: Natural Earth",
+ pl:"도피성 여섯 곳",out:[["암몬",31.93,36.12],["모압",31.22,35.75]],
+ p:[["게데스",33.11,35.53,"수20:7",0,"","납달리의 땅. 드보라 때 바락이 살던 납달리 게데스로 보기도 하고, 그곳은 다른 게데스라고 보기도 함"],["세겜",32.21,35.28,"수20:7",0,"","에브라임 산지, 므낫세와 맞닿은 곳. 여호수아가 마지막에 지파들을 모아 언약을 세운 곳(수 24장)"],
+    ["헤브론",31.53,35.10,"수20:7",0,"","유다 산지. 아브라함이 묻힌 곳이고, 뒤에 요압이 이 성문에서 아브넬을 죽임(삼하 3:27)"],["골란",32.78,35.93,"수20:8",0,"","므낫세의 땅 바산. 골란 고원이라는 이름이 여기서 나옴"],
+    ["길르앗 라못",32.50,36.02,"수20:8",0,"길르앗라못","갓의 땅. 뒤에 예후가 기름 부음을 받은 곳(왕하 9장)"],["베셀",31.79,35.90,"수20:8",0,"","르우벤의 땅, 광야 쪽 평지"]]}
+];
+TRIBES[1].r=TRIBES[0].r;
+[["g",REALMS],["t",TRIBES]].forEach(function(S){S[1].forEach(function(G,j){
+  G.id=S[0]+j;G.set=S[1];G.own={};
+  G.r.forEach(function(x,i){if(typeof x.l==="string")x.l=x.l?x.l.split(" "):[];x.l.forEach(function(k){G.own[k]=i;});});
+});});
+function realmOf(v){return v.charAt(0)==="g"?REALMS[+v.slice(1)]:v.charAt(0)==="t"?TRIBES[+v.slice(1)]:null;}
 var LAND_XY=null;
 function landPaths(){   // 땅마다 [위도,경도] 점과 그릴 길. 요단강 부분은 바탕 지도의 강 선에서 가져온다
   if(LAND_XY)return LAND_XY;
@@ -1627,13 +1696,17 @@ function landPaths(){   // 땅마다 [위도,경도] 점과 그릴 길. 요단�
     for(var i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];if(x/q>35.5&&x/q<35.66&&y/q>31.76&&y/q<33.27)J.push([y/q,x/q]);}
   });
   J.sort(function(a,b){return b[0]-a[0];});
+  function onRiver(la){   // 그 위도의 강 자리(점 사이는 곧게 이어 셈한다). 이웃한 땅이 같은 점에서 만나게
+    for(var i=1;i<J.length;i++)if(J[i][0]<=la&&la<=J[i-1][0]){var d=J[i-1][0]-J[i][0];return [la,d?J[i][1]+(J[i-1][1]-J[i][1])*(la-J[i][0])/d:J[i][1]];}
+    return la>J[0][0]?J[0]:J[J.length-1];
+  }
   LAND_XY={};
   Object.keys(LANDS).forEach(function(k){
     var pts=[],path=new Path2D();
     LANDS[k].p.forEach(function(s){
       if(typeof s!=="string"){pts.push(s);return;}
-      var m=s.split(":"),a=+m[1],b=+m[2],cut=J.filter(function(j){return j[0]<=Math.max(a,b)&&j[0]>=Math.min(a,b);});
-      pts=pts.concat(a>b?cut:cut.slice().reverse());
+      var m=s.split(":"),a=+m[1],b=+m[2],cut=J.filter(function(j){return j[0]<Math.max(a,b)&&j[0]>Math.min(a,b);});
+      pts=pts.concat([onRiver(a)],a>b?cut:cut.slice().reverse(),[onRiver(b)]);
     });
     pts.forEach(function(s,i){var X=s[1],Y=-mercY(s[0]);if(i)path.lineTo(X,Y);else path.moveTo(X,Y);});
     path.closePath();LAND_XY[k]={pts:pts,path:path};
@@ -1648,26 +1721,27 @@ function landAt(x,y){   // 화면 자리에 있는 땅
       var yi=-mercY(p[i][0]),yj=-mercY(p[j][0]);
       if((yi>my)!==(yj>my)&&lon<(p[j][1]-p[i][1])*(my-yi)/(yj-yi)+p[i][1])on=!on;
     }
-    if(on&&(!hit||LANDS[k].small))hit=k;
+    if(on&&(!hit||LANDS[k].small||LANDS[k]["in"]))hit=k;
   });
   return hit;
 }
 function realmPaint(ctx,col,land){   // 땅 칠하기. 고른 이가 있으면 나머지는 옅게
   var L=landPaths(),G=MV.realm;
   ctx.save();ctx.clip(land);ctx.lineJoin="round";
-  Object.keys(LANDS).sort(function(a,b){return (LANDS[a].small||0)-(LANDS[b].small||0);}).forEach(function(k){
+  function over(k){return LANDS[k].small||LANDS[k]["in"]||0;}
+  Object.keys(LANDS).sort(function(a,b){return over(a)-over(b);}).forEach(function(k){
     var o=G.own[k];if(o==null||(k==="phs"&&o===G.own.jud))return;
-    ctx.globalAlpha=MV.rsel==null||MV.rsel===o?.86:.28;
-    ctx.fillStyle=col("land");ctx.fill(L[k].path);
+    ctx.globalAlpha=1;ctx.fillStyle=col("land");ctx.fill(L[k].path);
+    ctx.globalAlpha=G.soft?.4:MV.rsel==null||MV.rsel===o||!G.r[MV.rsel].l.length?.86:.28;
     ctx.fillStyle=col("g-"+G.r[o].c);ctx.fill(L[k].path);
     ctx.globalAlpha=1;ctx.lineWidth=1.6/MV.k;ctx.strokeStyle=col("halo");ctx.stroke(L[k].path);
   });
   ctx.restore();
 }
 function realmNames(ctx,col,fam,free,boxes){   // 땅 이름과 다스린 이. 작은 땅은 크게 볼 때만
-  var G=MV.realm,list=Object.keys(LANDS).filter(function(k){return G.own[k]!=null&&(!LANDS[k].small||MV.k>230);});
-  list=list.map(function(k){return {n:LANDS[k].n,at:LANDS[k].at,s:G.r[G.own[k]].s,f:LANDS[k].small?12:14,on:MV.rsel==null||MV.rsel===G.own[k]};});
-  list.push({n:"나바테아 왕국",at:[[31.18,35.98]],s:"",f:12,on:true,out:1});
+  var G=MV.realm,list=Object.keys(LANDS).filter(function(k){return G.own[k]!=null&&LANDS[k].n&&(!LANDS[k].small||MV.k>230);});
+  list=list.map(function(k){return {n:LANDS[k].n,at:LANDS[k].at,s:LANDS[k].sub||G.r[G.own[k]].s,f:LANDS[k].small||G.soft?12:MV.k<128?12.5:14,on:!G.soft&&(MV.rsel==null||MV.rsel===G.own[k]||!G.r[MV.rsel].l.length),soft:G.soft};});
+  (G.out||[["나바테아 왕국",31.18,35.98]]).forEach(function(o){list.push({n:o[0],at:[[o[1],o[2]]],s:"",f:12,on:true,out:1});});
   ctx.textBaseline="middle";ctx.lineJoin="round";ctx.textAlign="center";
   list.forEach(function(x){
     ctx.font="800 "+x.f+"px "+fam;var w1=ctx.measureText(x.n).width,p,b,two=x.s&&x.s!=="로마";
@@ -1677,7 +1751,7 @@ function realmNames(ctx,col,fam,free,boxes){   // 땅 이름과 다스린 이. �
       return b[0]>=0&&b[2]<=MV.w&&b[1]>=0&&b[3]<=MV.h&&free(b);
     }
     if(!(two&&x.at.some(function(q){return fits(q,true);}))){two=false;if(!x.at.some(function(q){return fits(q,false);}))return;}
-    boxes.push(b);ctx.globalAlpha=x.on?1:.45;ctx.lineWidth=4;ctx.strokeStyle=col("halo");
+    boxes.push(b);ctx.globalAlpha=x.on?1:x.soft?.7:.45;ctx.lineWidth=4;ctx.strokeStyle=col("halo");
     ctx.font="800 "+x.f+"px "+fam;ctx.strokeText(x.n,p[0],p[1]);ctx.fillStyle=x.out?col("faint"):col("ink");ctx.fillText(x.n,p[0],p[1]);
     if(two){ctx.font="600 11.5px "+fam;ctx.strokeText(x.s,p[0],p[1]+15);ctx.fillText(x.s,p[0],p[1]+15);}
     ctx.globalAlpha=1;
@@ -1691,19 +1765,42 @@ function realmPick(i,scroll){   // 다스린 이를 고르거나(다시 누르�
   if(scroll&&MV.rsel!=null)$("mapList").scrollTop=Math.max(0,rows[i].offsetTop-6);
   mapDraw();
 }
-function realmHead(G){   // 목록 위쪽: 때 고르기, 설명, 다스린 이
-  return '<div class="realmTabs">'+REALMS.map(function(x,i){return '<button data-j="g'+i+'"'+(x===G?' class="on"':"")+">"+esc(x.k)+"</button>";}).join("")+"</div>"+
-    '<div class="mapHint"><b>'+esc(G.t)+"</b><br>"+esc(G.y)+'</div><div class="mapHint roadInfo"><p>'+esc(G.d)+"</p></div>"+
-    G.r.map(function(x){
-      return '<div class="realm"><button class="realmName"><i class="g-'+x.c+'"></i><b>'+esc(x.n)+"</b><small>"+x.l.map(function(k){return esc(LANDS[k].n);}).join(", ")+"</small></button>"+
-        (x.d?"<p>"+esc(x.d)+"</p>":"")+(x.v.length?"<p>"+x.v.map(function(v){return '<button class="lk" data-ref="'+v[0]+'">'+esc(refStr.apply(null,parseRef(v[0])))+"</button>";}).join(" ")+"</p>":"")+"</div>";
-    }).join("")+'<div class="mapHint"><b>이때 나오는 곳</b></div>';
+function refBtn(q){return '<button class="lk" data-ref="'+q+'">'+esc(refStr.apply(null,parseRef(q)))+"</button>";}
+function realmHead(G){   // 목록 위쪽: 때 고르기, 설명, 다스린 이(지파)
+  return '<div class="realmTabs">'+G.set.map(function(x){return '<button data-j="'+x.id+'"'+(x===G?' class="on"':"")+">"+esc(x.k)+"</button>";}).join("")+"</div>"+
+    '<div class="mapHint"><b>'+esc(G.t)+"</b><br>"+esc(G.y)+'</div><div class="mapHint roadInfo"><p id="runInfo">'+esc(G.d)+"</p>"+
+    (G.sec||[]).map(function(x){return "<p><i>"+esc(x[0])+"</i>"+esc(x[1])+" "+x[2].map(refBtn).join(" ")+"</p>";}).join("")+"</div>"+
+    (G.soft?"":G.r.map(function(x){
+      return (x.h?'<div class="realmHd">'+esc(x.h)+(x.hv?" "+refBtn(x.hv):"")+"</div>":"")+
+        '<div class="realm"><button class="realmName"><i class="g-'+x.c+'"></i><b>'+esc(x.n)+"</b><small>"+(x.w?esc(x.w):x.l.map(function(k){return esc(LANDS[k].n);}).join(", "))+"</small></button>"+
+        (x.d?"<p>"+esc(x.d)+"</p>":"")+(x.v.length?"<p>"+x.v.map(function(v){return refBtn(v[0]);}).join(" ")+"</p>":"")+"</div>";
+    }).join(""))+'<div class="mapHint"><b>'+(G.pl||"이때 나오는 곳")+"</b></div>";
 }
-// 지금 장이 나오는 통치 구역 지도
+// 지금 장과 이어지는 통치 구역·지파 지도
 function realmsHere(){
-  return REALMS.map(function(_,i){return i;}).filter(function(i){
-    return REALMS[i].r.some(function(x){return x.v.some(function(v){var r=parseRef(v[0]);return r[0]===state.book&&r[1]===state.ch;});});
-  });
+  var here=BOOKS[state.book][1]+(state.ch+1);
+  return TRIBES.filter(function(G){return G.ch.split(" ").indexOf(here)>=0;}).concat(REALMS.filter(function(G){
+    return G.r.some(function(x){return x.v.some(function(v){var r=parseRef(v[0]);return r[0]===state.book&&r[1]===state.ch;});});
+  }));
+}
+// 도피성: 누른 자리에서 가장 가까운 곳까지 곧은 거리
+function runTo(x,y){
+  var lon=MV.x+(x-MV.w/2)/MV.k,lat=Math.atan(Math.sinh(-(MV.y+(y-MV.h/2)/MV.k)*Math.PI/180))*180/Math.PI,best=0,km=1e9;
+  MV.items.forEach(function(it,i){var d=geoDist(lat,lon,it.lat,it.lon);if(d<km){km=d;best=i;}});
+  MV.run={lat:lat,lon:lon,to:best,km:Math.max(1,Math.round(km))};MV.sel=-1;
+  MV.rows.forEach(function(r){r.el.classList.remove("on");r.el.querySelector(".mapMore").innerHTML="";});
+  $("runInfo").innerHTML="누른 곳에서 가장 가까운 도피성은 <b>"+esc(MV.items[best].n)+"</b>, 곧은 거리로 "+MV.run.km+"km입니다. 다른 땅도 눌러 보세요.";
+  $("mapList").scrollTop=0;mapDraw();
+}
+function runPaint(ctx,col,fam,boxes){
+  var a=mapPt(MV.run.lat,MV.run.lon),b=MV.items[MV.run.to].xy,txt=MV.items[MV.run.to].n+"까지 "+MV.run.km+"km";
+  ctx.lineCap="round";
+  [[6,"halo",[]],[2.6,"route",[2,6]]].forEach(function(p){ctx.setLineDash(p[2]);ctx.lineWidth=p[0];ctx.strokeStyle=col(p[1]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
+  ctx.setLineDash([]);ctx.beginPath();ctx.arc(a[0],a[1],5,0,Math.PI*2);ctx.fillStyle=col("halo");ctx.fill();ctx.lineWidth=2.6;ctx.strokeStyle=col("route");ctx.stroke();
+  ctx.font="800 13px "+fam;ctx.textBaseline="middle";ctx.lineJoin="round";
+  var w=ctx.measureText(txt).width,x=Math.max(6,Math.min(MV.w-w-6,a[0]-w/2)),y=a[1]+(a[1]>b[1]&&a[1]<MV.h-62?18:-18);   // 맨 아래 축척 막대와 겹치지 않게
+  boxes.push([x-3,y-9,x+w+3,y+9],[a[0]-6,a[1]-6,a[0]+6,a[1]+6]);
+  ctx.lineWidth=5;ctx.strokeStyle=col("halo");ctx.strokeText(txt,x,y);ctx.fillStyle=col("route");ctx.fillText(txt,x,y);
 }
 
 /* ===== 앱 안 지도 =====
@@ -1716,7 +1813,7 @@ var MAP_WORDS=[   // [이름, 위도, 경도, 보이기 시작하는 배율, 끝
  ["소아시아",39.0,32.0,5,40,0],["아라비아",26.5,43.5,5,40,0],["메소포타미아",34.2,42.4,7,40,0],["시나이 반도",29.4,33.8,40,200,0],["이달리야",42.9,12.6,8,60,0]
 ];
 var MAP_REFS=[["예루살렘",31.78,35.23],["나사렛",32.70,35.30],["다메섹",33.51,36.29],["애굽",30.00,31.20],["시내산",28.54,33.97],["안디옥",36.20,36.16],["바벨론",32.54,44.42],["에베소",37.94,27.34],["고린도",37.91,22.88],["로마",41.89,12.48]];
-var MV={k:100,x:35.2,y:0,w:0,h:0,items:[],stops:null,road:null,roadPts:[],realm:null,rsel:null,sel:-1,paths:null,raf:0,mode:"ch"};
+var MV={k:100,x:35.2,y:0,w:0,h:0,items:[],stops:null,road:null,roadPts:[],realm:null,rsel:null,run:null,sel:-1,paths:null,raf:0,mode:"ch"};
 function mercY(lat){return Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*180/Math.PI;}
 function mapPaths(){
   if(MV.paths||!BASEMAP)return MV.paths;
@@ -1773,8 +1870,9 @@ function mapPaint(){
   ctx.strokeText(step+"km",15,sy-11);ctx.fillStyle=col("ink");ctx.fillText(step+"km",15,sy-11);
   // 점
   MV.items.forEach(function(it){it.xy=mapPt(it.lat,it.lon);boxes.push([it.xy[0]-5,it.xy[1]-5,it.xy[0]+5,it.xy[1]+5]);});
+  if(MV.run)runPaint(ctx,col,fam,boxes);
   function dot(it,on){
-    ctx.beginPath();ctx.arc(it.xy[0],it.xy[1],on?8:5,0,Math.PI*2);ctx.fillStyle=col(MV.stops?"route":MV.road?"road":MV.realm?"ink":"pin");ctx.fill();
+    ctx.beginPath();ctx.arc(it.xy[0],it.xy[1],on?8:MV.realm&&MV.realm.soft?7:5,0,Math.PI*2);ctx.fillStyle=col(MV.stops?"route":MV.road?"road":MV.realm?(MV.realm.soft?"route":"ink"):"pin");ctx.fill();
     ctx.lineWidth=on?3:1.5;ctx.strokeStyle=col("halo");ctx.stroke();
   }
   MV.items.forEach(function(it,i){if(i!==MV.sel)dot(it,false);});
@@ -1818,8 +1916,8 @@ function mapPaint(){
       }
     }
   }
-  if(MV.realm){   // 통치 구역: 고른 곳과 예루살렘·가버나움, 땅 이름, 나머지 곳 차례로 쓴다
-    order.forEach(function(i){if(i===MV.sel||/^(예루살렘|가버나움)$/.test(MV.items[i].n))nameItem(i);});
+  if(MV.realm){   // 통치 구역은 고른 곳과 예루살렘·가버나움, 땅 이름, 나머지 곳 차례. 지파 지도는 땅 이름, 도피성 지도는 도피성이 먼저
+    order.forEach(function(i){if(i===MV.sel||MV.realm.soft||(MV.realm.set===REALMS&&/^(예루살렘|가버나움)$/.test(MV.items[i].n)))nameItem(i);});
     realmNames(ctx,col,fam,free,boxes);ctx.textBaseline="middle";ctx.lineJoin="round";
   }
   order.forEach(nameItem);
@@ -1952,14 +2050,14 @@ function roadsHere(){
 }
 function goVerse(r){hideMap();state.book=r[0];state.ch=r[1];go("reader");scrollToVerse(r[2]);}   // 뒤로가기로 지도에 돌아온다
 function mapMode(v,keep){   // keep: 보던 자리 그대로(통치 구역에서 때만 바꿀 때)
-  var R=MV.road=v.charAt(0)==="r"?ROADS[+v.slice(1)]:null,G=MV.realm=v.charAt(0)==="g"?REALMS[+v.slice(1)]:null;
-  MV.rsel=null;
+  var R=MV.road=v.charAt(0)==="r"?ROADS[+v.slice(1)]:null,G=MV.realm=realmOf(v);
+  MV.rsel=MV.run=null;
   MV.sel=-1;MV.mode=v;$("mapSel").value=v;
   var box=$("mapList"),head="";box.innerHTML="";
   if(v==="ch"){
     MV.stops=null;
     MV.items=findPlacesInChapter().map(function(p){return {n:p.n,lat:p.lat,lon:p.lon,r:p.r,refs:p.v.map(function(n){return [state.book,state.ch,n-1];})};});
-    var js=journeysHere().map(function(i){return [i,JOURNEYS[i].t];}).concat(roadsHere().map(function(i){return ["r"+i,ROADS[i].t];}),realmsHere().map(function(i){return ["g"+i,REALMS[i].t+" 누가 다스렸나"];}));
+    var js=journeysHere().map(function(i){return [i,JOURNEYS[i].t];}).concat(roadsHere().map(function(i){return ["r"+i,ROADS[i].t];}),realmsHere().map(function(G){return [G.id,G.t+(G.set===REALMS?" 누가 다스렸나":"")];}));
     if(js.length)head+='<div class="mapHint">이 장과 이어지는 지도: '+js.map(function(j){return '<button class="lk" data-j="'+j[0]+'">'+esc(j[1])+"</button>";}).join(" ")+"</div>";
     if(!MV.items.length)head+='<div class="empty">이 장에서 알려진 지명을 찾지 못했습니다.<br>위에서 여정이나 옛길을 골라 볼 수 있습니다.</div>';
   }else if(G){
@@ -1992,7 +2090,7 @@ function mapMode(v,keep){   // keep: 보던 자리 그대로(통치 구역에서
     if(b.className==="on")setTimeout(function(){b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-60;},0);
   });
   box.querySelectorAll(".realmName").forEach(function(b,i){b.onclick=function(){realmPick(i);};});
-  $("mapFoot").textContent=G?"경계는 요세푸스의 기록과 도시 자리를 보고 그린 어림입니다. 땅을 누르면 누가 다스렸는지 나옵니다. 지도 바탕: Natural Earth":"위치는 대략의 추정값이고, "+(R?"옛길 선은 이름난 곳들을 이은 어림이라 실제 도로 자리와 다릅니다.":"선은 지나간 순서를 이은 것입니다.")+" 지도 바탕: Natural Earth";
+  $("mapFoot").textContent=G?G.foot||"경계는 요세푸스의 기록과 도시 자리를 보고 그린 어림입니다. 땅을 누르면 누가 다스렸는지 나옵니다. 지도 바탕: Natural Earth":"위치는 대략의 추정값이고, "+(R?"옛길 선은 이름난 곳들을 이은 어림이라 실제 도로 자리와 다릅니다.":"선은 지나간 순서를 이은 것입니다.")+" 지도 바탕: Natural Earth";
   if(v==="ch")MV.rows=MV.items.map(function(it,i){return {at:i,it:it};});
   MV.rows.forEach(function(row,i){
     var it=MV.items[row.at],d=document.createElement("div");d.className="mapRow";row.el=d;
@@ -2010,7 +2108,7 @@ function mapPick(at,ri,fromList){
   var row=MV.rows[ri],same=MV.sel===at&&row.el.classList.contains("on");
   MV.rows.forEach(function(r){r.el.classList.remove("on");r.el.querySelector(".mapMore").innerHTML="";});
   if(same&&fromList){MV.sel=-1;mapDraw();return;}
-  MV.sel=at;row.el.classList.add("on");
+  MV.sel=at;MV.run=null;row.el.classList.add("on");
   var it=MV.items[at],more=row.el.querySelector(".mapMore"),html="";
   row.refs.slice(0,6).forEach(function(r,i){
     var t=(BIBLE[r[0]]&&BIBLE[r[0]][r[1]]&&BIBLE[r[0]][r[1]][r[2]])||"";
@@ -2032,8 +2130,9 @@ function openMap(name,replace,mode){
   var sel=$("mapSel");
   sel.innerHTML='<option value="ch">'+esc(refStr(state.book,state.ch))+" 지명</option><optgroup label=\"성경 여정\">"+
     JOURNEYS.map(function(j,i){return '<option value="'+i+'">'+esc(j.t)+"</option>";}).join("")+'</optgroup><optgroup label="성경의 옛길">'+
-    ROADS.map(function(j,i){return '<option value="r'+i+'">'+esc(j.t)+"</option>";}).join("")+'</optgroup><optgroup label="누가 다스렸나(신약)">'+
-    REALMS.map(function(j,i){return '<option value="g'+i+'">'+esc(j.t)+" - "+esc(j.y.split(" · ")[0])+"</option>";}).join("")+"</optgroup>";
+    ROADS.map(function(j,i){return '<option value="r'+i+'">'+esc(j.t)+"</option>";}).join("")+'</optgroup><optgroup label="지파의 땅과 도피성(구약)">'+
+    TRIBES.map(function(j){return '<option value="'+j.id+'">'+esc(j.t)+"</option>";}).join("")+'</optgroup><optgroup label="누가 다스렸나(신약)">'+
+    REALMS.map(function(j){return '<option value="'+j.id+'">'+esc(j.t)+" - "+esc(j.y.split(" · ")[0])+"</option>";}).join("")+"</optgroup>";
   $("mapView").classList.remove("hidden");document.body.classList.add("noScroll");
   mapSize();mapMode(mode||"ch");
   if(name)MV.items.some(function(it,i){
@@ -2067,7 +2166,7 @@ function bindMap(){
     if(e.type==="pointerup"&&down&&!down.moved&&Date.now()-down.t<600){
       var best=-1,bd=26;MV.items.forEach(function(it,i){if(!it.xy)return;var d=Math.hypot(it.xy[0]-down.xy[0],it.xy[1]-down.xy[1]);if(d<bd){bd=d;best=i;}});
       if(best>=0)mapPick(best);
-      else if(MV.realm){var land=landAt(down.xy[0],down.xy[1]);if(land)realmPick(MV.realm.own[land],true);}
+      else if(MV.realm){var land=landAt(down.xy[0],down.xy[1]);if(land){if(MV.realm.soft)runTo(down.xy[0],down.xy[1]);else realmPick(MV.realm.own[land],true);}}
     }
     down=null;
   }
@@ -2298,6 +2397,7 @@ var WORDS=[
 ["나실인","예배","하나님께 자기를 구별해 드리기로 약속한 사람","포도주를 마시지 않고 머리를 깎지 않고 주검을 가까이하지 않았습니다. 삼손이 그랬습니다.","민6:2"],
 ["안식일","예배","일하지 않고 쉬는 일곱째 날","금요일 해 질 때부터 토요일 해 질 때까지입니다. 교회가 일요일(주일)에 모이는 것은 예수님이 부활하신 날이기 때문입니다.","출20:8"],
 
+["도피성","말뜻","실수로 사람을 죽인 사람이 피하던 성","복수하려는 친족을 피해 달아나면 재판받을 때까지, 그리고 대제사장이 죽을 때까지 지켜 주던 성입니다. 요단강 동쪽과 서쪽에 세 곳씩 두었습니다.","민35:11","",{map:"t1"}],
 ["하나님의 신","말뜻","성령, 하나님의 영","다른 신이 아니라 성령을 가리키는 말입니다. 개역한글 구약에는 '성령'이라는 말이 나오지 않고 이렇게 적혀 있습니다.","창1:2","(?:하나님|여호와|주)의 신(?=[이을은에과으도])",{ref:"spirit"}],
 ["나의 신","말뜻","하나님의 영, 성령","하나님이 직접 '나의 영'이라고 하신 말씀입니다.","슥4:6","나의 신(?=[이을에과으])|내 신을|내 신으로",{only:"창6:3 잠1:23 사30:1 사42:1 사44:3 사59:21 겔36:27 겔37:14 겔39:29 욜2:28 욜2:29 학2:5 슥4:6",ref:"spirit"}],
 ["성신","말뜻","성령","거룩할 성(聖), 귀신 신(神)으로 적은 옛말입니다.","시51:11","성신",{only:"대상12:18 대상28:12 시51:11 사32:15 사63:10 사63:11 겔43:5",ref:"spirit"}],
@@ -2406,7 +2506,7 @@ var W_NUM="일이삼사오육칠팔구십백천만한두반서석열";
 WORDS=WORDS.map(function(w,i){
   var o=w[6]||{};
   return {i:i,n:w[0],k:w[1],m:w[2],d:w[3],r:w[4],re:new RegExp(w[5]||w[0],"g"),not:o.not&&refSet(o.not),only:o.only&&refSet(o.only),
-    books:o.books&&refSet(o.books),ref:o.ref,hide:o.hide,amt:o.amt,raw:o.raw&&refSet(o.raw)};
+    books:o.books&&refSet(o.books),ref:o.ref,map:o.map,hide:o.hide,amt:o.amt,raw:o.raw&&refSet(o.raw)};
 });
 function wordsOn(){return load("showWords","on")!=="off";}
 // 한 절에서 풀이할 낱말을 찾아 [시작,길이,낱말] 목록으로 돌려준다. used: 이미 지명·인물로 쓴 자리
@@ -2491,9 +2591,9 @@ function openWordPopup(i,v){
   $("personBody").innerHTML=h;
   var ex=$("personBody").querySelector(".mapVerse");
   if(ex)ex.onclick=function(){closePerson();goVerse(r);};
-  $("personMore").textContent=w.ref?"자세히":"낱말 모두 보기";
+  $("personMore").textContent=w.map?"지도에서 보기":w.ref?"자세히":"낱말 모두 보기";
   $("personMore").classList.remove("hidden");
-  $("personMore").onclick=function(){closePerson();openRefs(w.ref||"word",NAV[navAt].o==="person");};
+  $("personMore").onclick=function(){closePerson();var r=NAV[navAt].o==="person";if(w.map)openMap(null,r,w.map);else openRefs(w.ref||"word",r);};
   $("personDim").classList.remove("hidden");$("personModal").classList.remove("hidden");$("personModal").scrollTop=0;
   overlay("person");
 }
@@ -2530,7 +2630,8 @@ var REFS=[
  '<div class="rrow"><span class="rn">라헬</span> - <b>요셉</b>(→ 에브라임·므낫세 두 지파), 베냐민</div>'+
  '<div class="rrow"><span class="rn">빌하 (라헬의 여종)</span> - 단, 납달리</div>'+
  '<div class="rrow"><span class="rn">실바 (레아의 여종)</span> - 갓, 아셀</div>'+
- '<div class="note">레위 지파는 땅(기업) 대신 제사장 직분을 받았고, 요셉은 두 아들이 각각 지파가 되어 지파 수는 열둘로 유지됩니다.</div>'},
+ '<div class="note">레위 지파는 땅(기업) 대신 제사장 직분을 받았고, 요셉은 두 아들이 각각 지파가 되어 지파 수는 열둘로 유지됩니다.</div>'+
+ toMap("t0","열두 지파의 땅")+toMap("t1","도피성 여섯 곳")},
 {t:"다윗 왕가 (남유다 왕조)",s:"다윗 → 시드기야, 약 400년",h:
  '<div class="note" style="margin:0 0 8px;">(선) = 하나님 보시기에 선했던 왕</div>'+
  '<ol class="line">'+
@@ -2583,7 +2684,7 @@ function V(ref,w,label){
 }
 function refRow(name,text){return '<div class="rrow"><span class="rn">'+name+"</span> "+text+"</div>";}
 function refTable(rows){return '<table class="utab">'+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>";}).join("")+"</table>";}
-function toMap(m){return '<button class="rgo sm" data-road="'+m+'">🗺️ 이때 지도</button>';}
+function toMap(m,t){return '<button class="rgo sm" data-road="'+m+'">🗺️ '+(t||"이때 지도")+"</button>";}
 // 헤롯 집안 가계도(너비 290칸, 휴대폰에서 거의 실제 크기)
 function famTree(){
   function box(x,y,w,name,cap,c){   // 가운데 자리, 너비, 이름(/로 줄 바꿈), 아래 글, 색 띠
