@@ -1,7 +1,7 @@
 {
-  "name": "성경 (개역한글)",
-  "short_name": "성경",
-  "description": "개역한글판 성경 읽기·검색·북마크 앱",
+  "name": "성경 지도",
+  "short_name": "성경 지도",
+  "description": "지명을 누르면 지도, 이름을 누르면 어떤 사람인지 나오는 개역한글 성경",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
