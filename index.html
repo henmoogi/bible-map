@@ -74,6 +74,7 @@ input{font-family:inherit;}
 .quick .qi{font-size:22px;line-height:1;}
 .quick b{display:block;font-size:14px;line-height:1.35;word-break:keep-all;}
 .quick small{display:block;word-break:keep-all;font-size:11.5px;color:var(--sub);margin-top:1px;line-height:1.35;}
+.quick .wide{grid-column:1/-1;order:9;}
 @media (min-width:600px){.quick{grid-template-columns:repeat(4,1fr);}}
 #getCard{background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:14px;}
 #getCard p{margin:0 0 10px;font-size:14px;line-height:1.6;}
@@ -142,6 +143,58 @@ body.dark .verse .word{text-decoration-color:#7fc49a;}
 @media (prefers-reduced-motion:reduce){#verses.back{transition:none;}#verses.inN,#verses.inP{animation:none;}}
 .swHint{display:none;text-align:center;font-size:12.5px;color:var(--sub);margin:0 0 10px;}
 @media (hover:none) and (pointer:coarse){.swHint{display:block;}}
+
+/* 성경과 세계 연대표 */
+#tlView{position:fixed;inset:0;z-index:49;background:var(--bg);display:flex;flex-direction:column;--tl-w:#7b5a9e;--tl-c:#a2672a;--tl-k:#2f7a5b;--tl-b:#b8281f;}
+body.dark #tlView{--tl-w:#b99ada;--tl-c:#d9a067;--tl-k:#7fc4a4;--tl-b:#f0837a;}
+#tlTop{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--border);}
+#tlTop>b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#tlTop button{height:42px;min-width:42px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:15px;flex-shrink:0;}
+#tlAll{padding:0 13px;font-weight:700;color:var(--accent);background:var(--accent-soft)!important;}
+#tlMain{flex:1;min-height:0;display:flex;flex-direction:column;}
+#tlSide{padding:8px 12px 8px;border-bottom:1px solid var(--border);}
+#tlCap{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+#tlCap p{flex:1;margin:0;font-size:12.5px;line-height:1.4;color:var(--sub);word-break:keep-all;}#tlCap p b{font-size:16.5px;color:var(--text);white-space:nowrap;margin-right:4px;}
+#tlCap button{width:40px;height:38px;border-radius:9px;background:var(--card);border:1px solid var(--border);color:var(--accent);font-size:14px;flex-shrink:0;}#tlCap button:disabled{opacity:.35;}
+#tlMap{display:block;width:100%;aspect-ratio:51.5/27.6;max-height:38vh;border-radius:10px;border:1px solid var(--border);background:var(--map-sea);--u:.13;}
+#tlMap .ld{fill:var(--map-land);stroke:var(--map-coast);stroke-width:calc(var(--u)*.5px);}#tlMap .wt{fill:var(--map-sea);}#tlMap .rv{fill:none;stroke:var(--map-river);stroke-width:calc(var(--u)*.7px);}
+#tlMap .tlEra{opacity:0;transition:opacity .45s;}#tlMap .tlEra.on{opacity:1;}#tlMap .tlEra path{fill-opacity:.62;stroke-width:calc(var(--u)*1px);}#tlMap .tlEra .is{fill-opacity:.92;}
+#tlMap text{font-size:calc(var(--u)*13px);font-weight:700;fill:var(--map-ink);paint-order:stroke;stroke:var(--map-halo);stroke-width:calc(var(--u)*3.4px);stroke-linejoin:round;}
+#tlMap .pt{font-size:calc(var(--u)*12px);fill:#96231b;}body.dark #tlMap .pt{fill:var(--map-route);}
+#tlMap .dot{r:calc(var(--u)*4px);fill:#b8281f;stroke:#fff;stroke-width:calc(var(--u)*1.4px);}#tlMap .go{fill:none;stroke:#b8281f;stroke-width:calc(var(--u)*3px);stroke-dasharray:calc(var(--u)*7px) calc(var(--u)*4.5px);}
+#tlBand,#tlTip{display:none;}#tlTip{margin:0 0 6px;font-size:12.5px;color:var(--sub);text-align:center;}
+#tlBand{width:100%;cursor:pointer;touch-action:manipulation;}
+#tlBand .hd{font-size:13px;font-weight:700;text-anchor:middle;}#tlBand .h0{fill:var(--tl-b);}#tlBand .h1{fill:var(--tl-w);}#tlBand .h2{fill:var(--tl-c);}#tlBand .h3{fill:var(--tl-k);}
+#tlBand text.ax{font-size:11px;fill:var(--sub);text-anchor:end;}#tlBand path.ax{stroke:var(--border);}
+#tlBand .lb text{font-weight:700;fill:#33312c;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.72);stroke-width:2.6;stroke-linejoin:round;}#tlBand .lb .s{font-weight:400;fill:#4d4a42;}#tlBand .lb .wh{fill:#fff;stroke:#b8281f;}#tlBand .lb .rd{fill:#b8281f;stroke:rgba(255,255,255,.9);}
+#tlBand .now{fill:rgba(74,93,138,.14);stroke:var(--accent);stroke-width:2.4;transition:y .3s,height .3s;}#tlBand .nb{fill:var(--accent);transition:y .3s,height .3s;}
+#tlRows{flex:1;min-height:0;overflow:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.tlRow{padding:11px 12px 13px;border-bottom:1px solid var(--border);}.tlRow.on{background:linear-gradient(90deg,var(--accent-soft),transparent 62%);}
+.tlY{margin:0 0 6px;font-size:15px;color:var(--accent);}
+.tlg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 12px;}
+.tlb{border-left:3px solid var(--tl-b);padding-left:9px;word-break:keep-all;overflow-wrap:anywhere;}.tlH{font-size:15.5px;line-height:1.35;}
+.tlBk{font-size:12.5px;color:var(--sub);margin:1px 0 4px;line-height:1.45;}.tlLn{font-size:13.5px;line-height:1.5;margin-top:4px;}
+.tlTag{display:inline-block;font-size:11px;font-weight:700;color:var(--tl-b);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:4px;line-height:1.55;}
+.tlRow .tlGo .rgo.sm{margin:7px 6px 0 0;text-align:left;}
+.tlo{border-left:3px solid;padding-left:8px;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}.tlo+.tlo{margin-top:9px;}
+.tlo.w{border-color:var(--tl-w);}.tlo.c{border-color:var(--tl-c);}.tlo.k{border-color:var(--tl-k);}
+.tlo em{font-style:normal;font-weight:700;font-size:11px;margin-right:4px;}.tlo.w em{color:var(--tl-w);}.tlo.c em{color:var(--tl-c);}.tlo.k em{color:var(--tl-k);}
+.tlo div{margin-top:2px;}
+.tlHead{display:none;}.tlFoot{padding:14px 14px 0;font-size:12.5px;line-height:1.55;color:var(--sub);}
+#tlView.all #tlRows,#tlView.all #tlCap,#tlView.all #tlMap{display:none;}
+#tlView.all #tlSide{flex:1;min-height:0;width:auto;display:flex;flex-direction:column;border:none;padding-bottom:calc(10px + env(safe-area-inset-bottom));}#tlView.all #tlBand{display:block;flex:1;min-height:0;}#tlView.all #tlTip{display:block;}
+@media (min-width:700px) and (max-height:599px){#tlMain{flex-direction:row;}#tlSide{width:44%;border-bottom:none;border-right:1px solid var(--border);overflow:auto;}#tlMap{max-height:none;}#tlView.all #tlSide{border:none;}}
+@media (min-width:760px) and (min-height:600px){#tlMap{max-height:34vh;}.tlg{grid-template-columns:1.5fr 1.15fr .95fr .95fr;}.tls{display:contents;}.tlo+.tlo{margin-top:0;}.tlo em{display:none;}
+  .tlHead{display:grid;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;}
+  .tlHead span:nth-child(1){color:var(--tl-b);}.tlHead span:nth-child(2){color:var(--tl-w);}.tlHead span:nth-child(3){color:var(--tl-c);}.tlHead span:nth-child(4){color:var(--tl-k);}}
+@media (min-width:900px) and (min-height:600px){
+  #tlMain{flex-direction:row;}#tlAll{display:none;}
+  #tlSide{width:min(36%,460px);display:flex;flex-direction:column;border-bottom:none;border-right:1px solid var(--border);}#tlMap{max-height:none;}#tlBand{display:block;flex:1;min-height:0;margin-top:10px;}
+}
+@media (prefers-reduced-motion:reduce){#tlMap .tlEra,#tlBand .now,#tlBand .nb{transition:none;}}
+/* 시편 제목 */
+.psT{display:block;width:100%;text-align:left;margin:0 0 10px;padding:0 4px;font-size:.86em;line-height:1.6;color:var(--sub);word-break:keep-all;}
+button.psT::after{content:" 말뜻";color:var(--accent);font-weight:700;font-size:.92em;white-space:nowrap;}
 
 /* action bar */
 #actionBar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:30;
@@ -387,8 +440,8 @@ body.dark #moveGo{color:#181a20;}
 .refBody .rn{font-weight:700;}
 .refGroup{font-size:12.5px;font-weight:700;color:var(--sub);margin:12px 2px 6px;}
 .refGroup:first-child{margin-top:0;}
-.refBody .vr{display:inline;color:var(--accent);font-weight:700;font-size:.93em;padding:3px 2px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap;}
-.refBody .nb{white-space:nowrap;}
+.refBody .vr,.tlRow .vr{display:inline;color:var(--accent);font-weight:700;font-size:.93em;padding:3px 2px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap;}
+.refBody .nb,.tlRow .nb{white-space:nowrap;}
 .refBody .fam{display:block;width:100%;max-width:440px;margin:10px auto 4px;}
 .fam rect{fill:var(--card);stroke:var(--border);}
 .fam .ln{fill:none;stroke:var(--sub);stroke-width:1.3;}
@@ -424,7 +477,7 @@ body.dark .wkDay.on{color:#181a20;}
 .tabn .fort,.tabn .wall{fill:var(--map-faint);fill-opacity:.55;stroke-width:.8;}.tabn .porch{fill:var(--map-g-zilp);fill-opacity:.3;stroke-width:.8;}.tabn .porch2{fill:var(--map-g-zilp);fill-opacity:.16;stroke:var(--map-ink);stroke-width:.5;}.tabn .ln{fill:none;stroke:var(--map-ink);stroke-width:1.3;}.tabn .rope{fill:none;stroke:var(--map-route);stroke-width:1.6;}
 .tabn .man{fill:var(--map-pin);stroke:none;}.tabn .wood{fill:#a3763f;stroke-width:.6;}.tabn .mat{fill:var(--map-g-leah);stroke-width:.8;}.tabn .fire{fill:#f2a93b;stroke:none;}.tabn .room{fill:var(--bg);stroke-width:3;}.tabn .pil{fill:var(--map-faint);stroke-width:.8;}
 .tabn .s{fill:var(--sub);font-size:8px;}
-.refBody .rgo.sm{display:inline-block;margin-top:4px;padding:6px 10px;font-size:12.5px;}
+.refBody .rgo.sm,.tlRow .rgo.sm{display:inline-block;margin-top:4px;padding:6px 10px;font-size:12.5px;}
 .refBody .qa{border-bottom:1px solid var(--border);}
 .refBody .qa summary{padding:12px 0;font-weight:700;font-size:14.5px;line-height:1.5;cursor:pointer;}
 .refBody .qa summary::marker{color:var(--accent);}
@@ -448,7 +501,7 @@ body.dark .wkDay.on{color:#181a20;}
 .refBody .utab.three td{width:39%;}
 .refBody .wFind{width:100%;padding:10px 12px;margin:2px 0 6px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:16px;font-family:inherit;}
 .refBody .rrow .sub{display:block;font-size:13px;color:var(--sub);line-height:1.55;}
-.refBody .rgo{display:block;margin-top:6px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;}
+.refBody .rgo,.tlRow .rgo{display:block;margin-top:6px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;}
 .refBody .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin:0 2px;vertical-align:middle;white-space:nowrap;}
 .refBody .b-bible{background:var(--accent-soft);color:var(--accent);}
 .refBody .b-trad{background:#f0e2cf;color:#8a5a1f;}
@@ -503,7 +556,8 @@ body.dark .refBody .b-trad{background:#4a3a22;color:#e0b878;}
         <button id="qMap"><span class="qi">🗺️</span><span><b>지도 모음</b><small id="qMapN"></small></span></button>
         <button id="qQna"><span class="qi">🙋</span><span><b>묻기 뭐한 질문</b><small id="qQnaN"></small></span></button>
         <button id="qTwin"><span class="qi">👥</span><span><b>비슷하지만 다른 이야기</b><small id="qTwinN"></small></span></button>
-        <button id="qRef"><span class="qi">📚</span><span><b>자료실</b><small>기적과 비유, 66권, 고난주간</small></span></button>
+        <button id="qTl" class="wide"><span class="qi">🕰️</span><span><b>성경과 세계 연대표</b><small>세계, 중국, 한국을 나란히. 시대마다 지도가 바뀝니다</small></span></button>
+    <button id="qRef"><span class="qi">📚</span><span><b>자료실</b><small>기적과 비유, 66권, 고난주간</small></span></button>
       </div>
       <div class="tabs">
         <button id="tabOT" class="on">구약</button>
@@ -718,6 +772,25 @@ body.dark .refBody .b-trad{background:#4a3a22;color:#e0b878;}
   </div>
 </div>
 
+<!-- 연대표 -->
+<div id="tlView" class="hidden" role="dialog" aria-label="성경과 세계 연대표">
+  <div id="tlTop">
+    <b>성경과 세계 연대표</b>
+    <button id="tlAll" aria-expanded="false">한눈에</button>
+    <button id="tlLink" aria-label="이 연대표 주소 보내기">🔗</button>
+    <button id="tlClose" aria-label="연대표 닫기">✕</button>
+  </div>
+  <div id="tlMain">
+    <div id="tlSide">
+      <div id="tlCap"><button id="tlPrev" aria-label="앞 시대">◀</button><p aria-live="polite"><b id="tlWhen"></b> <span id="tlWhat"></span></p><button id="tlNext" aria-label="다음 시대">▶</button></div>
+      <svg id="tlMap" role="img" preserveAspectRatio="xMidYMid slice"></svg>
+      <p id="tlTip">실제 햇수 비율로 그렸습니다. 누르면 그 시대로 갑니다.</p>
+      <svg id="tlBand" role="img" aria-label="전체 시간 띠. 성경, 큰 나라, 중국, 한국의 시대를 햇수 비율로 나란히 그린 그림. 같은 내용이 표에 있습니다"></svg>
+    </div>
+    <div id="tlRows"></div>
+  </div>
+</div>
+
 <!-- 지명 팝업 (본문 밑줄 탭 시) -->
 <div id="placeDim" class="hidden"></div>
 <div id="placeModal" class="hidden">
@@ -774,7 +847,7 @@ var BOOKS=[
 ];
 // 원본 저장소가 2026-09-24 파일 이름을 바꿔(ko_ko.json → ko_krv.json) 받기가 끊긴 적이 있어 고정 버전으로 받는다.
 // 공개할 때마다 바꾼다. 설정 맨 아래에 보여, 어느 판을 보고 있는지 알 수 있다.
-var APP_VER="2026-12-26 15판";
+var APP_VER="2026-12-27 16판";
 var HOME_URL="https://henmoogi.github.io/bible-map/";   // 주소 보내기에 쓴다
 var DATA_VER="df0860fe0921b5b899d1b554041900ab072cd4c4";
 var DATA_URLS=[
@@ -978,6 +1051,7 @@ function show(view){
 var NAV=[{v:"home"}],navAt=0,navId=String(Date.now())+Math.random(),navHist=true,shown="";
 var OVERLAYS={   // 창 이름: 숨기는 함수
   map:function(){hideMap();},mapmenu:function(){closeMapMenu();},place:function(){closePlace();},person:function(){closePerson();},
+  tl:function(){closeTl();},tlall:function(){if($("tlView").classList.contains("all"))tlAllShow(false);},
   dl:function(){closeDl();},ref:function(){closeRefs();},set:function(){closeSettings();},move:function(){closeMove();},cap:function(){capCloseModal();}
 };
 function navWrite(replace){
@@ -1044,6 +1118,7 @@ function navTo(n){
   }
   if(e.o==="map")reopenMap();               // 지도와 자료실은 보던 그대로 다시 연다(다른 창은 되살리지 않음)
   if(e.o==="ref")reopenRefs();
+  if(e.o==="tl"||e.o==="tlall")reopenTl();
 }
 function navPop(ev){
   var s=ev.state;
@@ -1104,12 +1179,20 @@ function renderChapters(){
 }
 
 /* ================= 본문 ================= */
+/* 시편 제목. 본문 자료에는 빠져 있어 따로 담아 1절 위에 보인다 */
+var PS_T={3:"다윗이 그 아들 압살롬을 피할 때에 지은 시",4:"다윗의 시, 영장으로 현악에 맞춘 노래",5:"다윗의 시, 영장으로 관악에 맞춘 노래",6:"다윗의 시, 영장으로 현악 스미닛에 맞춘 노래",7:"다윗의 식가욘, 베냐민인 구시의 말에 대하여 여호와께 한 노래",8:"다윗의 시, 영장으로 깃딧에 맞춘 노래",9:"다윗의 시, 영장으로 뭇랍벤에 맞춘 노래",11:"다윗의 시, 영장으로 한 노래",12:"다윗의 시, 영장으로 스미닛에 맞춘 노래",13:"다윗의 시, 영장으로 한 노래",14:"다윗의 시, 영장으로 한 노래",15:"다윗의 시",16:"다윗의 믹담",17:"다윗의 기도",18:"여호와의 종 다윗의 시, 영장으로 한 노래, 여호와께서 다윗을 그 모든 원수와 사울의 손에서 구원하신 날에 다윗이 이 노래의 말로 여호와께 아뢰어 가로되",19:"다윗의 시, 영장으로 한 노래",20:"다윗의 시, 영장으로 한 노래",21:"다윗의 시, 영장으로 한 노래",22:"다윗의 시, 영장으로 아얠렛샤할에 맞춘 노래",23:"다윗의 시",24:"다윗의 시",25:"다윗의 시",26:"다윗의 시",27:"다윗의 시",28:"다윗의 시",29:"다윗의 시",30:"다윗의 시, 곧 성전 낙성가",31:"다윗의 시, 영장으로 한 노래",32:"다윗의 마스길",34:"다윗이 아비멜렉 앞에서 미친체하다가 쫓겨나서 지은 시",35:"다윗의 시",36:"여호와의 종 다윗의 시, 영장으로 한 노래",37:"다윗의 시",38:"다윗의 기념케 하는 시",39:"다윗의 시, 영장 여두둔으로 한 노래",40:"다윗의 시, 영장으로 한 노래",41:"다윗의 시, 영장으로 한 노래",42:"고라 자손의 마스길, 영장으로 한 노래",44:"고라 자손의 마스길, 영장으로 한 노래",45:"고라 자손의 마스길, 사랑의 노래, 영장으로 소산님에 맞춘 것",46:"고라 자손의 시, 영장으로 알라못에 맞춘 노래",47:"고라 자손의 시, 영장으로 한 노래",48:"고라 자손의 시 곧 노래",49:"고라 자손의 시, 영장으로 한 노래",50:"아삽의 시",51:"다윗의 시, 영장으로 한 노래, 다윗이 밧세바와 동침한 후 선지자 나단이 저에게 온 때에",52:"다윗의 마스길, 영장으로 한 노래, 에돔인 도엑이 사울에게 이르러 다윗이 아히멜렉의 집에 왔더라 말하던 때에",53:"다윗의 마스길, 영장으로 마할랏에 맞춘 노래",54:"다윗의 마스길, 영장으로 현악에 맞춘 노래, 십 인이 사울에게 이르러 말하기를 다윗이 우리 곳에 숨지 아니하였나이까 하던 때에",55:"다윗의 마스길, 영장으로 현악에 맞춘 노래",56:"다윗의 믹담 시, 영장으로 요낫 엘렘 르호김에 맞춘 노래, 다윗이 가드에서 블레셋인에게 잡힌 때에",57:"다윗의 믹담 시, 영장으로 알다스헷에 맞춘 노래, 다윗이 사울을 피하여 굴에 있던 때에",58:"다윗의 믹담 시, 영장으로 알다스헷에 맞춘 노래",59:"다윗의 믹담 시, 영장으로 알다스헷에 맞춘 노래, 사울이 사람을 보내어 다윗을 죽이려고 그 집을 지킨 때에",60:"다윗이 교훈하기 위하여 지은 믹담, 영장으로 수산에둣에 맞춘 노래, 다윗이 아람 나하라임과 아람소바와 싸우는 중에 요압이 돌아와 에돔을 염곡에서 쳐서 일만 이천 인을 죽인 때에",61:"다윗의 시, 영장으로 현악에 맞춘 노래",62:"다윗의 시, 영장으로 여두둔의 법칙을 의지하여 한 노래",63:"다윗의 시, 유다 광야에 있을 때에",64:"다윗의 시, 영장으로 한 노래",65:"다윗의 시, 영장으로 한 노래",66:"시, 영장으로 한 노래",67:"시 곧 노래, 영장으로 현악에 맞춘 것",68:"다윗의 시, 영장으로 한 노래",69:"다윗의 시, 영장으로 소산님에 맞춘 노래",70:"다윗의 기념케 하는 시, 영장으로 한 노래",72:"솔로몬의 시",73:"아삽의 시",74:"아삽의 마스길",75:"아삽의 시, 영장으로 알다스헷에 맞춘 노래",76:"아삽의 시, 영장으로 현악에 맞춘 노래",77:"아삽의 시, 영장으로 여두둔의 법칙에 의지하여 한 노래",78:"아삽의 마스길",79:"아삽의 시",80:"아삽의 시, 영장으로 소산님에둣에 맞춘 노래",81:"아삽의 시, 영장으로 깃딧에 맞춘 노래",82:"아삽의 시",83:"아삽의 시 곧 노래",84:"고라 자손의 시, 영장으로 깃딧에 맞춘 노래",85:"고라 자손의 시, 영장으로 한 노래",86:"다윗의 기도",87:"고라 자손의 시 곧 노래",88:"고라 자손의 찬송 시 곧 에스라인 헤만의 마스길, 영장으로 마할랏르안놋에 맞춘 노래",89:"에스라인 에단의 마스길",90:"하나님의 사람 모세의 기도",92:"안식일의 찬송 시",98:"시",100:"감사의 시",101:"다윗의 시",102:"곤고한 자가 마음이 상하여 그 근심을 여호와 앞에 토하는 기도",103:"다윗의 시",108:"다윗의 찬송 시",109:"다윗의 시, 영장으로 한 노래",110:"다윗의 시",120:"성전에 올라가는 노래",121:"성전에 올라가는 노래",122:"다윗의 시 곧 성전에 올라가는 노래",123:"성전에 올라가는 노래",124:"다윗의 시 곧 성전에 올라가는 노래",125:"성전에 올라가는 노래",126:"성전에 올라가는 노래",127:"솔로몬의 시 곧 성전에 올라가는 노래",128:"성전에 올라가는 노래",129:"성전에 올라가는 노래",130:"성전에 올라가는 노래",131:"다윗의 시 곧 성전에 올라가는 노래",132:"성전에 올라가는 노래",133:"다윗의 시 곧 성전에 올라가는 노래",134:"성전에 올라가는 노래",138:"다윗의 시",139:"다윗의 시, 영장으로 한 노래",140:"다윗의 시, 영장으로 한 노래",141:"다윗의 시",142:"다윗이 굴에 있을 때에 지은 마스길 곧 기도",143:"다윗의 시",144:"다윗의 시",145:"다윗의 찬송시"};
+var PS_Q="시편 제목의 '영장'과 '마스길'은 무슨 말인가";
+function psTitle(){return state.book===18?PS_T[state.ch+1]||"":"";}
 function keyOf(b,c,v){return b+":"+c+":"+v;}
 function renderVerses(){
   var box=$("verses");box.innerHTML="";
   var vs=BIBLE[state.book][state.ch]||[];
   var hl=load("hl",{}), bkm=load("bkm",[]);
-  var bset={},seen={};bkm.forEach(function(x){bset[keyOf(x.b,x.c,x.v)]=1;});
+  var bset={},seen={},pt=psTitle();bkm.forEach(function(x){bset[keyOf(x.b,x.c,x.v)]=1;});
+  if(pt){   // 뜻이 어려운 말이 든 제목은 누르면 풀이로
+    var hard=/영장|마스길|믹담|식가욘|성전에 올라가는|아삽|고라/.test(pt),pe=document.createElement(hard?"button":"p");
+    pe.className="psT";pe.textContent=pt;if(hard)pe.onclick=function(){openRefs("qna",false,PS_Q);};box.appendChild(pe);
+  }
   vs.forEach(function(t,i){
     var p=document.createElement("p");
     var k=keyOf(state.book,state.ch,i);
@@ -1243,7 +1326,8 @@ function fallbackCopy(text){
 /* ================= 장 전체 복사/캡쳐 ================= */
 function chapterText(){
   var vs=BIBLE[state.book][state.ch];
-  var lines=[refStr(state.book,state.ch)+" (개역한글)",""];
+  var lines=[refStr(state.book,state.ch)+" (개역한글)",""],pt=psTitle();
+  if(pt)lines.push("["+pt+"]");
   vs.forEach(function(t,i){lines.push((i+1)+" "+t);});
   return lines.join("\n");
 }
@@ -1294,7 +1378,8 @@ function renderChapterCanvases(){
   var headH=PAD+fTitle+Math.round(LH*1.4);   // 제목 영역
   var footH=Math.round(LH*1.2)+PAD;          // 푸터 영역
   // 절 블록을 페이지로 분배 (한 페이지 최대 MAXH)
-  var pages=[],cur=[],curH=headH;
+  var pages=[],cur=[],curH=headH,pt=psTitle();
+  if(pt){var pl=wrap(pt,bodyFont,maxW-numW);cur.push({vi:-1,ls:pl,h:pl.length*LH+gap});curH+=pl.length*LH+gap;}
   blocks.forEach(function(ls,vi){
     var bh=ls.length*LH+gap;
     if(cur.length>0&&curH+bh+footH>MAXH){pages.push(cur);cur=[];curH=headH;}
@@ -1322,8 +1407,8 @@ function renderChapterCanvases(){
     // 본문
     page.forEach(function(b){
       ctx.fillStyle=col.num;ctx.font="700 "+fNum+"px "+fam;
-      ctx.fillText(String(b.vi+1),PAD,y-Math.round(fBody*.25));
-      ctx.fillStyle=col.text;ctx.font=bodyFont;
+      if(b.vi>=0)ctx.fillText(String(b.vi+1),PAD,y-Math.round(fBody*.25));
+      ctx.fillStyle=b.vi<0?col.sub:col.text;ctx.font=bodyFont;
       b.ls.forEach(function(line){
         ctx.fillText(line,PAD+numW,y);
         y+=LH;
@@ -1689,7 +1774,7 @@ var PEOPLE=[
 ["아브넬","사울의 군대 장관","넬의 아들, 사울의 친척","BC 1010년경(추정)","사울이 죽은 뒤 이스보셋을 왕으로 세움. 요압에게 죽임을 당함","","삼하3:27"],
 ["이스보셋","사울의 뒤를 이은 왕","사울의 아들","BC 1010년경(추정)","다윗이 헤브론에 있는 동안 두 해를 다스리다가 신하들에게 죽음","","삼하2:10"],
 ["므비보셋","요나단의 아들","사울의 손자","BC 1000년경(추정)","두 발을 절었음. 다윗이 불러 왕의 상에서 함께 먹게 함","","삼하9:13"],
-["골리앗","블레셋의 싸움꾼","가드 사람","BC 1020년경(추정)","키가 여섯 규빗 한 뼘(약 2.9m). 다윗의 물맷돌에 쓰러짐","","삼상17:4"],
+["골리앗","블레셋의 싸움꾼","가드 사람","BC 1020년경(추정)","키가 여섯 규빗 한 뼘(약 2.9m). 다윗의 물맷돌에 쓰러짐","네 규빗 한 뼘(약 2m)으로 적힌 옛 사본도 있습니다","삼상17:4"],
 ["이새","다윗의 아버지","보아스와 룻의 손자, 베들레헴 사람","BC 1050년경(추정)","이사야는 오실 왕을 두고 '이새의 줄기에서 한 싹이 나며'라고 함","","사11:1"],
 ["도엑","사울의 목자장","에돔 사람","BC 1010년경(추정)","다윗을 도왔다는 까닭으로 놉의 제사장 팔십오 명을 죽임","","삼상22:18"],
 ["아히멜렉","놉의 제사장","아비아달의 아버지","BC 1010년경(추정)","쫓기는 다윗에게 진설병과 골리앗의 칼을 주었다가 사울에게 죽임을 당함","","삼상21:1"],
@@ -2317,27 +2402,27 @@ var JOURNEYS=[
  ["",32.92,35.45],["",32.6,35.38],["예루살렘",31.78,35.23,"요2:13"],["수가",32.21,35.28,"요4:5"],["",32.65,35.33],["",32.95,35.4],["가버나움",32.88,35.57,"막2:1"],["가이사랴 빌립보",33.25,35.69,"막8:27"],
  ["",32.95,35.48],["",32.5,35.45],["여리고",31.87,35.44,"막10:46"],["베다니",31.77,35.26,"막11:1"],["예루살렘",31.78,35.23,"막11:11"]]},
 {id:"paul1",t:"바울 1차 전도여행",s:"사도행전 13~14장",p:[
- ["안디옥",36.20,36.16,"행13:1"],["실루기아",36.12,35.92,"행13:4"],["살라미",35.18,33.90,"행13:5",1],["바보",34.77,32.42,"행13:6"],
- ["버가",36.96,30.85,"행13:13",1],["비시디아 안디옥",38.31,31.19,"행13:14"],["이고니온",37.87,32.49,"행13:51"],["루스드라",37.58,32.45,"행14:6"],
- ["더베",37.35,33.25,"행14:20"],["루스드라",37.58,32.45,"행14:21"],["이고니온",37.87,32.49,"행14:21"],["비시디아 안디옥",38.31,31.19,"행14:21",0,"안디옥"],
- ["버가",36.96,30.85,"행14:25"],["앗달리아",36.88,30.70,"행14:25"],["",35.95,32.4,"",1],["",35.95,34.6,"",1],["안디옥",36.20,36.16,"행14:26",1]]},
+ ["안디옥",36.20,36.16,"행13:1",0,"","교회가 금식하고 안수해 바나바와 사울을 보냄(행 13:3)"],["실루기아",36.12,35.92,"행13:4",0,"","배를 탄 항구"],["살라미",35.18,33.90,"행13:5",1,"","유대인의 여러 회당에서 전함"],["바보",34.77,32.42,"행13:6",0,"","총독 서기오 바울이 믿음(행 13:12)"],
+ ["버가",36.96,30.85,"행13:13",1,"","함께 가던 요한(마가)이 예루살렘으로 돌아감"],["비시디아 안디옥",38.31,31.19,"행13:14",0,"","회당에서 전하다가 이방인에게로 향함(행 13:46)"],["이고니온",37.87,32.49,"행13:51",0,"","돌로 치려 하자 떠남(행 14:5~6)"],["루스드라",37.58,32.45,"행14:6",0,"","앉은뱅이를 고치자 신이라고 부름(행 14:12). 곧 돌에 맞아 죽은 줄 앎(행 14:19)"],
+ ["더베",37.35,33.25,"행14:20",0,"","많은 사람을 제자로 삼음(행 14:21)"],["루스드라",37.58,32.45,"행14:21",0,"","오던 길로 돌아가며 제자들의 마음을 굳게 함(행 14:22)"],["이고니온",37.87,32.49,"행14:21"],["비시디아 안디옥",38.31,31.19,"행14:21",0,"안디옥","각 교회에 장로들을 세움(행 14:23)"],
+ ["버가",36.96,30.85,"행14:25",0,"","말씀을 전함"],["앗달리아",36.88,30.70,"행14:25",0,"","배를 탄 항구"],["",35.95,32.4,"",1],["",35.95,34.6,"",1],["안디옥",36.20,36.16,"행14:26",1,"","이방인에게 믿음의 문이 열린 일을 알림(행 14:27)"]]},
 {id:"paul2",t:"바울 2차 전도여행",s:"사도행전 15~18장",p:[
- ["안디옥",36.20,36.16,"행15:35"],["",36.6,36.3],["",37.0,36.4],["",37.1,35.6],["길리기아",36.92,34.89,"행15:41"],["더베",37.35,33.25,"행16:1"],["루스드라",37.58,32.45,"행16:1"],
- ["드로아",39.75,26.16,"행16:8",0,"","성령이 아시아에서 전하지 못하게 하셔서 이리로 내려옴(행 16:6)"],["사모드라게",40.45,25.60,"행16:11",1],["네압볼리",40.94,24.41,"행16:11",1],["빌립보",41.01,24.29,"행16:12"],
- ["암비볼리",40.82,23.84,"행17:1"],["데살로니가",40.64,22.94,"행17:1"],["",40.72,22.6],["베뢰아",40.52,22.20,"행17:10"],["",39.6,23.6,"",1],["",38.2,24.75,"",1],
- ["아덴",37.98,23.73,"행17:15",1],["",38.12,23.6],["",38.1,23.25],["고린도",37.91,22.88,"행18:1"],["겐그레아",37.89,23.00,"행18:18"],["에베소",37.94,27.34,"행18:19",1],
- ["",36.35,27.6,"",1],["",34.45,31.6,"",1],["가이사랴",32.50,34.89,"행18:22",1,"","올라가 안부를 물은 교회는 예루살렘 교회로 보는 이가 많음"],["",33.6,35.65],["",35.0,36.35],["안디옥",36.20,36.16,"행18:22"]]},
+ ["안디옥",36.20,36.16,"행15:35",0,"","마가 일로 바나바와 갈라서고 실라와 떠남(행 15:39~40)"],["",36.6,36.3],["",37.0,36.4],["",37.1,35.6],["길리기아",36.92,34.89,"행15:41",0,"","교회들을 굳게 함"],["더베",37.35,33.25,"행16:1",0,"","1차 때 세운 교회를 다시 찾아감"],["루스드라",37.58,32.45,"행16:1",0,"","디모데를 만나 함께 떠남(행 16:3)"],
+ ["드로아",39.75,26.16,"행16:8",0,"","비두니아로 가는 길도 막혀 이리로 내려옴(행 16:7~8). 마게도냐 사람이 도와 달라고 청하는 환상을 봄(행 16:9)"],["사모드라게",40.45,25.60,"행16:11",1,"","배로 곧장 와서 이튿날 네압볼리로 감"],["네압볼리",40.94,24.41,"행16:11",1,"","마게도냐에 처음 내린 항구"],["빌립보",41.01,24.29,"행16:12",0,"","루디아가 믿음(행 16:14). 옥에서 찬송하다 지진이 나고 간수의 온 집이 세례를 받음(행 16:33)"],
+ ["암비볼리",40.82,23.84,"행17:1",0,"","지나감"],["데살로니가",40.64,22.94,"행17:1",0,"","세 안식일에 회당에서 전함(행 17:2). 시기한 사람들이 소동을 일으킴(행 17:5)"],["",40.72,22.6],["베뢰아",40.52,22.20,"행17:10",0,"","날마다 성경을 살펴본 사람들(행 17:11)"],["",39.6,23.6,"",1],["",38.2,24.75,"",1],
+ ["아덴",37.98,23.73,"행17:15",1,"","아레오바고에서 '알지 못하는 신'으로 말문을 엶(행 17:23)"],["",38.12,23.6],["",38.1,23.25],["고린도",37.91,22.88,"행18:1",0,"","아굴라와 브리스길라를 만나 한 해 여섯 달을 가르침(행 18:2, 18:11)"],["겐그레아",37.89,23.00,"행18:18",0,"","서원이 있어 머리를 깎음"],["에베소",37.94,27.34,"행18:19",1,"","잠깐 들러 브리스길라와 아굴라를 남겨 둠"],
+ ["",36.35,27.6,"",1],["",34.45,31.6,"",1],["가이사랴",32.50,34.89,"행18:22",1,"","올라가 안부를 물은 교회는 예루살렘 교회로 보는 이가 많음"],["",33.6,35.65],["",35.0,36.35],["안디옥",36.20,36.16,"행18:22",0,"","떠났던 교회로 돌아옴"]]},
 {id:"paul3",t:"바울 3차 전도여행",s:"사도행전 18~21장",p:[
- ["안디옥",36.20,36.16,"행18:22"],["",36.6,36.3],["",37.05,36.45],["",37.25,35.3],["",37.5,33.4],["",38.6,32.3],["갈라디아",39.50,32.50,"행18:23"],["에베소",37.94,27.34,"행19:1"],["",38.5,27.6],["",39.4,27.4],["",39.65,26.7],["드로아",39.75,26.16,"고후2:12",0,"","전도할 문이 열렸으나 디도를 만나지 못해 마게도냐로 감. 사도행전에는 없고 고린도후서에 나옴"],["마게도냐",40.80,22.50,"행20:1",1],
- ["",39.6,22.0],["",38.75,22.45],["",38.4,23.2],["",38.12,23.4],["고린도(헬라)",37.91,22.88,"행20:2",0,"헬라"],["",38.05,23.3],["",38.4,23.1],["",39.0,22.2],["",39.8,22.1],["",40.7,22.3],["",40.95,23.3],["빌립보",41.01,24.29,"행20:6"],["드로아",39.75,26.16,"행20:6",1],["앗소",39.49,26.34,"행20:13"],
- ["미둘레네",39.11,26.55,"행20:14",1],["밀레도",37.53,27.28,"행20:15",1],["고스",36.89,27.29,"행21:1",1],["로도",36.44,28.22,"행21:1",1],
- ["바다라",36.26,29.31,"행21:1",1],["",34.5,32.0,"",1],["두로",33.27,35.20,"행21:3",1],["돌레마이",32.92,35.08,"행21:7",1],
- ["",32.7,35.12],["가이사랴",32.50,34.89,"행21:8"],["예루살렘",31.78,35.23,"행21:17"]]},
+ ["안디옥",36.20,36.16,"행18:22",0,"","얼마 머물다가 다시 떠남(행 18:23)"],["",36.6,36.3],["",37.05,36.45],["",37.25,35.3],["",37.5,33.4],["",38.6,32.3],["갈라디아",39.50,32.50,"행18:23",0,"","브루기아까지 차례로 다니며 제자들을 굳게 함"],["에베소",37.94,27.34,"행19:1",0,"","두란노 서원에서 두 해 동안 가르침(행 19:9~10). 은장색 데메드리오의 소동(행 19:24). 머문 기간은 모두 삼 년쯤(행 20:31)"],["",38.5,27.6],["",39.4,27.4],["",39.65,26.7],["드로아",39.75,26.16,"고후2:12",0,"","전도할 문이 열렸으나 디도를 만나지 못해 마게도냐로 감. 사도행전에는 없고 고린도후서에 나옴"],["마게도냐",40.80,22.50,"행20:1",1,"","여러 말로 제자들을 권함(행 20:2)"],
+ ["",39.6,22.0],["",38.75,22.45],["",38.4,23.2],["",38.12,23.4],["고린도(헬라)",37.91,22.88,"행20:2",0,"헬라","석 달을 머묾. 해하려는 꾀를 알고 마게도냐로 돌아감(행 20:3). 로마서를 이때 쓴 것으로 봄"],["",38.05,23.3],["",38.4,23.1],["",39.0,22.2],["",39.8,22.1],["",40.7,22.3],["",40.95,23.3],["빌립보",41.01,24.29,"행20:6",0,"","무교절이 지난 뒤 배로 떠남"],["드로아",39.75,26.16,"행20:6",1,"","이레를 머묾. 창에서 떨어져 죽은 유두고가 다시 살아남(행 20:9~12)"],["앗소",39.49,26.34,"행20:13",0,"","바울은 걸어서 와 배에 오름"],
+ ["미둘레네",39.11,26.55,"행20:14",1,"","배로 지나감"],["밀레도",37.53,27.28,"행20:15",1,"","에베소 장로들을 불러 작별함(행 20:17~38)"],["고스",36.89,27.29,"행21:1",1,"","배로 지나감"],["로도",36.44,28.22,"행21:1",1,"","배로 지나감"],
+ ["바다라",36.26,29.31,"행21:1",1,"","베니게로 건너가는 배로 갈아탐(행 21:2)"],["",34.5,32.0,"",1],["두로",33.27,35.20,"행21:3",1,"","제자들을 찾아 이레를 머묾(행 21:4)"],["돌레마이",32.92,35.08,"행21:7",1,"","형제들과 하루를 지냄"],
+ ["",32.7,35.12],["가이사랴",32.50,34.89,"행21:8",0,"","전도자 빌립의 집에 머묾. 아가보가 바울이 결박될 것을 알림(행 21:11)"],["예루살렘",31.78,35.23,"행21:17",0,"","야고보와 장로들을 만남(행 21:18). 성전에서 붙잡혀 결박됨(행 21:33)"]]},
 {id:"rome",t:"바울의 로마 압송 항해",s:"사도행전 27~28장",p:[
- ["가이사랴",32.50,34.89,"행23:33"],["시돈",33.56,35.37,"행27:3",1],["",35.4,34.9,"",1],["",35.95,33.2,"",1],["무라",36.25,29.98,"행27:5",1],
- ["니도",36.69,27.37,"행27:7",1],["살모네",35.30,26.31,"행27:7",1],["미항",34.93,24.80,"행27:8",1],["가우다",34.84,24.08,"행27:16",1],
- ["멜리데",35.89,14.45,"행28:1",1],["수라구사",37.06,15.29,"행28:12",1],["레기온",38.11,15.65,"행28:13",1],["보디올",40.82,14.12,"행28:13",1],
- ["",41.2,14.2],["",41.55,13.4],["로마",41.89,12.48,"행28:16"]]},
+ ["가이사랴",32.50,34.89,"행23:33",0,"","이태를 갇혀 있다가(행 24:27) 가이사에게 호소함(행 25:11)"],["시돈",33.56,35.37,"행27:3",1,"","친구들에게 대접받음"],["",35.4,34.9,"",1],["",35.95,33.2,"",1],["무라",36.25,29.98,"행27:5",1,"","이달리야로 가는 알렉산드리아 배로 갈아탐(행 27:6)"],
+ ["니도",36.69,27.37,"행27:7",1,"","바람이 막아 더디 감"],["살모네",35.30,26.31,"행27:7",1,"","그레데섬의 동쪽 끝을 돌아감"],["미항",34.93,24.80,"행27:8",1,"","바울이 더 가면 위험하다고 말함(행 27:10)"],["가우다",34.84,24.08,"행27:16",1,"","유라굴로 광풍에 밀려감(행 27:14)"],
+ ["멜리데",35.89,14.45,"행28:1",1,"","배에 탄 이백칠십육 명이 모두 살아남(행 27:37, 27:44). 석 달을 지냄(행 28:11)"],["수라구사",37.06,15.29,"행28:12",1,"","사흘을 머묾"],["레기온",38.11,15.65,"행28:13",1,"","하루를 지냄"],["보디올",40.82,14.12,"행28:13",1,"","형제들을 만나 이레를 머묾(행 28:14)"],
+ ["",41.2,14.2],["",41.55,13.4],["로마",41.89,12.48,"행28:16",0,"","셋집에서 온 이태 동안 찾아오는 사람에게 전함(행 28:30~31)"]]},
 {id:"david",o:3.6,t:"다윗이 사울을 피해 다닌 길",s:"기브아에서 헤브론까지 · 사무엘상 19장~사무엘하 2장",n:"사무엘상에 적힌 차례대로 이었습니다. 라마에서 요나단에게 돌아온 일(삼상 20:1)과 바란 광야(삼상 25:1)는 따로 표시하지 않았습니다. 십, 마온, 엔게디 둘레의 광야에서 여러 번 옮겨 다녔습니다. 가까이 모인 곳은 지도를 크게 하면 나뉩니다.",p:[
  ["기브아",31.82,35.23,"삼상22:6",0,"","사울의 궁이 있던 곳. 창을 피해 달아남"],["라마",31.90,35.20,"삼상19:18",0,"","사무엘에게 감"],["놉",31.79,35.24,"삼상21:1",0,"","진설병과 골리앗의 칼을 받음"],["가드",31.70,34.85,"삼상21:10",0,"","블레셋 왕 앞에서 미친 체함"],
  ["아둘람",31.65,35.00,"삼상22:1",0,"","굴에 사백 명이 모임"],["모압 미스베",31.18,35.70,"삼상22:3",0,"","부모를 모압 왕에게 맡김. 자리는 어림"],["",31.55,35.78],["",31.88,35.62],["",31.85,35.35],["헤렛 수풀",31.62,35.05,"삼상22:5",0,"","선지자 갓의 말을 듣고 유다 땅으로 돌아옴. 자리는 어림"],["그일라",31.61,35.00,"삼상23:5",0,"","블레셋에게서 구해 줌"],
@@ -3097,6 +3182,8 @@ function mapFind(f){var got=null;mapGroups().forEach(function(g){g.l.forEach(fun
 function openLink(h){
   var m=mapFind(function(x){return x[3]===h;}),r=/^read-([a-z]+)$/.exec(h),v=/^([1-3]?[a-z]{2,3})(\d+)(?::(\d+))?$/.exec(h),b=v?KBS_CODE.indexOf(v[1]):-1;
   if(h==="maps"){openMap(null,false,"all");return;}
+  if(h==="time"){openTl(0);return;}
+  var y=/^(bc|ad)(\d{1,4})$/.exec(h);if(y){openTl(tlAt(y[1]==="bc"?-y[2]:+y[2]));return;}   // 연대표의 그 해: #bc930 #ad60
   if(m){openMap(null,false,m[0]);return;}
   if(r&&REFS.some(function(x){return x.id===r[1];})){openRefs(r[1]);return;}
   if(b>=0&&+v[2]>=1&&+v[2]<=BOOKS[b][2])needBible(function(){
@@ -3127,7 +3214,7 @@ function roadsHere(){
     return ROADS[i].v.some(function(s){var r=parseRef(s[0]);return r[0]===state.book&&r[1]===state.ch;});
   });
 }
-function goVerse(r){needBible(function(){hideMap();state.book=r[0];state.ch=r[1];go("reader");scrollToVerse(r[2]);});}   // 뒤로가기로 지도에 돌아온다
+function goVerse(r){needBible(function(){hideMap();closeTl();state.book=r[0];state.ch=r[1];go("reader");scrollToVerse(r[2]);});}   // 뒤로가기로 지도에 돌아온다
 function mapItems(){   // 지도 고르기 목록: [묶음 이름, [[값, 이름, 덧붙임]…]]
   return [["",MV.top]].concat(mapGroups().map(function(g){return [g.t,g.l.map(function(m){return [m[0],m[1],/^[gke]/.test(m[0])?m[2]:""];})];}));
 }
@@ -4032,6 +4119,7 @@ var REFS=[
  '<div class="rrow"><span class="rn">가룟 유다</span> 예수님을 은 30에 판 뒤 스스로 목숨을 끊음(마 27장). 그 빈자리는 <b>맛디아</b>가 이어받음(행 1장).</div>'+
  '<div class="note">‘전승’은 성경에 없는 후대 교회 전통으로, 지역·자료마다 내용이 다를 수 있습니다.</div>'},
 {id:"time",t:"성경 시대 한눈에 (연대표)",s:"창조부터 신약까지 큰 흐름",h:
+ toTl(0,"세계, 중국, 한국과 나란히 보기")+
  '<ol class="line">'+
  '<li><b>창조와 홍수</b> - 아담, 노아 (연대 미상)</li>'+
  '<li><b>족장 시대</b> - 아브라함·이삭·야곱·요셉 (BC 2100~1700년쯤 추정)</li>'+
@@ -4225,7 +4313,7 @@ var BASICS=[
  "<b>신약의 돈</b>"+refTable([["렙돈","데나리온의 128분의 1"],["고드란트","데나리온의 64분의 1"],["앗사리온","데나리온의 16분의 1"],["데나리온 · 드라크마","품꾼의 하루 품삯"],["므나","백 일 품삯"],["달란트","육천 일 품삯, 스무 해쯤 일한 값"]])+
  '<div class="note">구약에는 은을 저울에 달아 돈으로 썼습니다. 그래서 세겔과 달란트는 무게이면서 돈입니다.</div>'+
  refRow("노아의 방주","길이 삼백 규빗, 약 135m "+V("창6:15","삼백 규빗"))+
- refRow("골리앗의 키","여섯 규빗 한 뼘, 약 2.9m "+V("삼상17:4","여섯 규빗 한 뼘"))+
+ refRow("골리앗의 키","여섯 규빗 한 뼘, 약 2.9m "+V("삼상17:4","여섯 규빗 한 뼘")+". 사해 사본의 사무엘서와 칠십인역의 오래된 사본에는 네 규빗 한 뼘(약 2m)으로 적혀 있습니다. 어느 쪽이 처음 글인지는 견해가 갈립니다")+
  refRow("일만 달란트 빚진 종","백 데나리온의 60만 배를 탕감받고도 동료의 빚은 봐주지 않았습니다. "+V("마18:24","일만 달란트")+" "+V("마18:28","백 데나리온"))+
  refRow("마리아의 향유","삼백 데나리온은 한 해 품삯입니다. "+V("요12:5","삼백 데나리온"))+
  "<br><b>낮 시간</b>"+refTable([["제 삼시","오전 9시쯤"],["제 육시","낮 12시쯤"],["제 구시","오후 3시쯤"],["제 십일시","오후 5시쯤"]])+
@@ -4494,6 +4582,8 @@ var QNA=[
  "구약은 거의 히브리 말이고, 다니엘 "+V("단2:4","아람 방언으로")+"과 에스라의 일부는 아람 말입니다. 신약은 로마 시대에 지중해 둘레에서 두루 통하던 헬라 말입니다. 십자가 위의 패도 히브리, 로마, 헬라 세 나라 말로 적었습니다 "+V("요19:20","히브리와 로마와 헬라 말로")+". 예수님은 평소에 아람 말을 쓰신 것으로 봅니다. '달리다굼' "+V("막5:41","달리다굼")+"이 그 말입니다. 우리가 읽는 것은 옮긴 성경이라 번역마다 낱말이 조금씩 다릅니다. 우리말 신약은 1887년에, 구약까지 모두는 1911년에 처음 나왔습니다."],
 ["성경이라는 책","장과 절 번호는 처음부터 있었나",
  "아닙니다. 장은 13세기에, 절은 16세기에 찾아보기 쉽게 붙였습니다. 그래서 이야기나 문장 가운데서 끊긴 곳도 있습니다. 앞뒤 절과 앞뒤 장을 이어서 읽는 편이 뜻을 놓치지 않습니다."],
+["성경이라는 책","BC와 AD, 주전과 주후는 무슨 말인가",
+ "BC는 '그리스도 앞'(Before Christ), AD는 '주님의 해에'(Anno Domini)라는 말의 첫 글자입니다. 우리말로는 주전(기원전), 주후(기원후)라고 합니다. 주전은 거꾸로 세므로 BC 700년이 BC 600년보다 옛날이고, 0년은 없어 BC 1년 다음 해가 AD 1년입니다.<span class=\"qp\"></span>그런데 예수님은 BC 6~4년쯤 나신 것으로 봅니다. 6세기에 이 셈을 만든 수도사 디오니시우스가 몇 해 어긋나게 셈했기 때문입니다. 예수님은 헤롯 대왕이 살아 있을 때 나셨고 "+V("마2:1","헤롯왕 때에")+", 헤롯은 BC 4년쯤 죽었습니다.<span class=\"qp\"></span>성경에는 이런 연도가 적혀 있지 않습니다. '유다 왕 웃시야의 시대'처럼 왕이 다스린 때로 적었습니다 "+V("암1:1","웃시야의 시대")+". 이것을 앗수르와 바벨론의 기록과 맞추어 오늘날의 해로 셈합니다. 앗수르 기록에 적힌 일식이 BC 763년의 것으로 계산되어 기준이 됩니다. 오래된 때일수록 어림이 커서, 이 앱은 '쯤'이라고 적었습니다. "+toTl(0,"성경과 세계 연대표")],
 ["성경이라는 책","'(없음)'이라고 적힌 절은 무엇인가",
  "앱이 잘못된 것이 아닙니다. 개역한글 신약에는 이런 절이 13곳 있습니다 "+V("마17:21","없음")+" "+V("행8:37","없음")+". 절 번호를 매긴 16세기에는 나중에 베껴 쓴 사본을 보았는데, 그 뒤 더 오래된 사본들이 나와 보니 그 문장이 없어서 번호만 남긴 것입니다. 빠진 말은 다른 곳에 비슷하게 나오는 것이 많습니다. 예를 들어 마태복음 18:11은 누가복음에 있습니다 "+V("눅19:10","잃어버린 자")+"."],
 ["성경이라는 책","사해 사본은 무엇인가",
@@ -4503,12 +4593,14 @@ var QNA=[
 ["성경이라는 책","처음 읽는다면 어디부터가 좋은가",
  "정해진 답은 없습니다. 창세기부터 차례로 읽으면 출애굽기 뒤쪽이나 레위기에서 멈추는 사람이 많아, 흔히 짧은 마가복음이나 요한복음을 먼저 권합니다. 이어서 사도행전, 창세기, 출애굽기 1~20장을 읽으면 큰 줄거리가 잡힙니다. 시편과 잠언은 하루 한 장씩 곁들이기 좋습니다."],
 ["성경이라는 책","시편은 모두 다윗이 지었나",
- "아닙니다. 종이 성경에는 많은 시 앞에 작은 글씨로 '다윗의 시' 같은 제목이 있습니다(이 앱의 본문에는 빠져 있습니다). 제목이 아예 없는 시도 서른네 편입니다. 백쉰 편 가운데 다윗의 이름이 붙은 것이 73편으로 절반쯤이고, 아삽이 12편, 고라 자손이 11편, 솔로몬이 2편, 모세(90편)와 에단(89편)이 1편씩입니다. 나머지 쉰 편은 이름이 없습니다. 바벨론에 끌려간 뒤의 노래도 있습니다 "+V("시137:1","바벨론")+".<span class=\"qp\"></span>'다윗의'라는 말은 다윗이 지었다는 뜻으로 보는 이가 많고, 다윗에게 바친 시나 다윗에 관한 시라는 뜻도 될 수 있다고 보는 이도 있습니다. 예수님은 110편을 다윗이 성령에 감동하여 한 말이라고 하셨고 "+V("막12:36","다윗이 성령에 감동하여")+", 사도행전은 제목이 없는 2편도 다윗의 말로 옮깁니다 "+V("행4:25","다윗의 입을")+"."],
+ "아닙니다. 종이 성경에는 많은 시 앞에 작은 글씨로 '다윗의 시' 같은 제목이 있습니다. 이 앱에서는 1절 위에 보입니다. 제목이 아예 없는 시도 서른네 편입니다. 백쉰 편 가운데 다윗의 이름이 붙은 것이 73편으로 절반쯤이고, 아삽이 12편, 고라 자손이 11편, 솔로몬이 2편, 모세(90편)와 에단(89편)이 1편씩입니다. 나머지 쉰 편은 이름이 없습니다. 바벨론에 끌려간 뒤의 노래도 있습니다 "+V("시137:1","바벨론")+".<span class=\"qp\"></span>'다윗의'라는 말은 다윗이 지었다는 뜻으로 보는 이가 많고, 다윗에게 바친 시나 다윗에 관한 시라는 뜻도 될 수 있다고 보는 이도 있습니다. 예수님은 110편을 다윗이 성령에 감동하여 한 말이라고 하셨고 "+V("막12:36","다윗이 성령에 감동하여")+", 사도행전은 제목이 없는 2편도 다윗의 말로 옮깁니다 "+V("행4:25","다윗의 입을")+"."],
+["성경이라는 책","시편 제목의 '영장'과 '마스길'은 무슨 말인가",
+ "제목은 누가 지었는지, 어떻게 부르는지, 언제 지었는지를 적은 머리글입니다. 히브리 성경은 제목도 본문에 넣어 절을 세기 때문에, 절 번호가 우리 성경보다 하나나 둘 뒤로 밀리는 편이 많습니다.<div class=\"rrow\"><span class=\"rn\">영장</span> 노래를 이끄는 사람, 곧 지휘자로 봅니다. 개역개정은 '인도자'로 옮겼습니다</div><div class=\"rrow\"><span class=\"rn\">마스길, 믹담, 식가욘</span> 시의 갈래를 이르는 말로 보지만 뜻은 분명하지 않습니다. 마스길은 '교훈하는 시'로 보기도 합니다</div><div class=\"rrow\"><span class=\"rn\">스미닛, 깃딧, 알라못, 마할랏</span> 악기나 가락, 부르는 법으로 봅니다. 뜻은 분명하지 않습니다</div><div class=\"rrow\"><span class=\"rn\">소산님, 알다스헷, 아얠렛샤할</span> 그때 널리 알려진 노래의 가락 이름으로 보는 이가 많습니다. 차례로 '백합화', '멸하지 마소서', '새벽의 암사슴'이라는 말입니다</div><div class=\"rrow\"><span class=\"rn\">아삽, 고라 자손, 여두둔</span> 성전에서 노래하던 레위 사람들입니다 "+V("대상25:1","아삽과 헤만과 여두둔의")+"</div><div class=\"rrow\"><span class=\"rn\">성전에 올라가는 노래</span> 120편부터 134편까지 열다섯 편입니다. 절기에 예루살렘으로 올라가며 부른 노래로 보는 이가 많습니다</div><div class=\"rrow\"><span class=\"rn\">셀라</span> 제목이 아니라 본문 사이에 나옵니다. 잠시 멈추거나 소리를 높이라는 표시로 보지만 뜻은 분명하지 않습니다 "+V("합3:3","셀라")+"</div>"],
 
 ["구약을 읽다가","사람이 정말 구백 살을 살았나",
  "므두셀라는 969살을 살았다고 적혀 있습니다 "+V("창5:27","구백 육십 구세")+". 적힌 그대로 받아들이는 이가 있고, 그 시대에 숫자를 쓰던 방식이나 상징으로 보는 이도 있습니다. 홍수 뒤로는 나이가 점점 줄어, 시편에는 칠십, 강건하면 팔십이라고 나옵니다 "+V("시90:10","칠십이요")+"."],
 ["구약을 읽다가","노아의 방주에는 모두 두 마리씩 탔나",
- "모두는 아닙니다. 하나님은 처음에 '각기 암 수 한쌍씩'이라고 하셨고 "+V("창6:19","한쌍씩")+", 이어서 더 자세히 정결한 짐승은 일곱씩, 부정한 짐승은 둘씩이라고 하셨습니다 "+V("창7:2","암 수 일곱씩")+". 새도 일곱씩입니다 "+V("창7:3","암 수 일곱씩")+". '일곱씩'이 일곱 마리인지 일곱 쌍인지는 풀이가 갈립니다. 조금 뒤에 모두 '암 수 둘씩' 들어갔다고 한 것 "+V("창7:9","암 수 둘씩")+"은, 암컷과 수컷이 짝을 지어 들어간 모습으로 읽기도 합니다.<span class=\"qp\"></span>정결한 짐승을 더 태운 까닭은 적혀 있지 않지만, 홍수 뒤에 노아가 정결한 짐승과 새 가운데서 제물을 드린 일 "+V("창8:20","번제로")+"과 이어서 읽는 이가 많습니다. 어떤 짐승이 정결한지는 뒤에 레위기에 자세히 나옵니다 "+V("레11:3","새김질하는")+"."],
+ "모두는 아닙니다. 하나님은 처음에 '각기 암 수 한쌍씩'이라고 하셨고 "+V("창6:19","한쌍씩")+", 이어서 더 자세히 정결한 짐승은 일곱씩, 부정한 짐승은 둘씩이라고 하셨습니다 "+V("창7:2","암 수 일곱씩")+". 새도 일곱씩입니다 "+V("창7:3","암 수 일곱씩")+". '일곱씩'이 일곱 마리인지 일곱 쌍인지는 풀이가 갈립니다. 조금 뒤에 모두 '암 수 둘씩' 들어갔다고 한 것 "+V("창7:9","암 수 둘씩")+"은, 암컷과 수컷이 짝을 지어 들어간 모습으로 읽기도 합니다.<span class=\"qp\"></span>일곱씩 태우라는 말씀 끝에는 '그 씨를 온 지면에 유전케 하라'고 적혀 있습니다 "+V("창7:3","유전케 하라")+". 정결한 짐승을 더 태운 까닭은 따로 적혀 있지 않지만, 홍수 뒤에 노아가 정결한 짐승과 새 가운데서 제물을 드린 일 "+V("창8:20","번제로")+"과 이어서 읽는 이가 많습니다. 어떤 짐승이 정결한지는 뒤에 레위기에 자세히 나옵니다 "+V("레11:3","새김질하는")+"."],
 ["구약을 읽다가","가인의 아내는 어디서 왔나",
  "성경은 설명하지 않습니다 "+V("창4:17","아내와 동침하니")+". 아담이 셋 말고도 자녀를 낳았다고 적혀 있어 "+V("창5:4","자녀를 낳았으며")+", 누이나 가까운 친척이었을 것으로 보는 이가 많습니다. 아담 말고도 다른 사람들이 있었다고 보는 견해도 있지만, 교회는 대체로 모든 사람이 아담에게서 났다고 가르칩니다 "+V("행17:26","한 혈통으로")+"."],
 ["구약을 읽다가","창조의 '하루'는 24시간인가",
@@ -4733,8 +4825,8 @@ function reignSvg(){
 }
 var REIGN_H="열왕기와 선지서를 읽을 때 누가 같은 때 사람인지 보는 그림입니다. 위에서 아래로 시간이 흐릅니다. 북쪽은 왕의 집안이 바뀔 때마다 색을 바꾸었고, 남쪽의 진한 색은 여호와 보시기에 정직하게 행했다고 적힌 왕입니다."+reignSvg()+
  '<div class="note">해는 어림이고 학자마다 몇 해씩 다릅니다. 아버지와 아들이 함께 다스린 해는 앞 왕 쪽에 넣어, 인물 창의 해와 조금 다를 수 있습니다. 히스기야도 홀로 다스린 때부터 그렸습니다. 사마리아가 무너진 해를 히스기야 육년이라고 한 것 '+V("왕하18:10","히스기야의 육년")+'은 아버지 아하스와 함께 다스린 때부터 센 것으로 보기도 합니다. 베가의 이십 년 '+V("왕하15:27","이십년을")+'은 사마리아를 차지하기 전 길르앗에서 다스린 해까지 센 것으로 보기도 합니다. 선지자의 막대는 일한 때를 어림한 것입니다. 때를 알기 어려운 요엘과 오바댜는 뺐습니다. 다니엘은 바벨론이 무너진 뒤까지 일했습니다.</div>'+
- '<div class="refGroup">돌아온 뒤</div>'+refRow("주전 538년쯤","바사 왕 고레스가 돌아가라고 함. 스룹바벨과 예수아 "+V("스1:2","고레스")+" "+V("스3:2","스룹바벨"))+refRow("520년쯤","학개와 스가랴가 성전을 짓게 함 "+V("스5:1","학개"))+refRow("516년쯤","성전을 마침 "+V("스6:15","필역"))+refRow("480년쯤","에스더 "+V("에2:17","에스더"))+refRow("458년쯤","에스라가 돌아옴 "+V("스7:9","예루살렘"))+refRow("450년쯤","말라기. 때는 적혀 있지 않아 어림 "+V("말1:1","말라기"))+refRow("445년쯤","느헤미야가 성벽을 쌓음 "+V("느6:15","성"))+
- toMap("k0","두 나라로 갈라질 때")+" "+toRef("two","왜 두 나라인가");
+ '<div class="refGroup">돌아온 뒤</div>'+refRow("주전 538년쯤","바사 왕 고레스가 돌아가라고 함. 스룹바벨과 예수아 "+V("스1:2","고레스")+" "+V("스3:2","스룹바벨"))+refRow("520년쯤","학개와 스가랴가 성전을 짓게 함 "+V("스5:1","학개"))+refRow("515년쯤","성전을 마침 "+V("스6:15","필역"))+refRow("480년쯤","에스더 "+V("에2:17","에스더"))+refRow("458년쯤","에스라가 돌아옴 "+V("스7:9","예루살렘"))+refRow("450년쯤","말라기. 때는 적혀 있지 않아 어림 "+V("말1:1","말라기"))+refRow("445년쯤","느헤미야가 성벽을 쌓음 "+V("느6:15","성"))+
+ toMap("k0","두 나라로 갈라질 때")+" "+toRef("two","왜 두 나라인가")+" "+toTl(6,"같은 때 다른 나라는");
 var FARM_H="우리와 달리 이스라엘은 여름이 마르고 겨울에 비가 옵니다. 그래서 가을에 씨를 뿌리고 봄에 거둡니다. 이것을 알면 '이른 비'와 '늦은 비'가 풀립니다."+
  refRow("이른 비","봄비가 아니라 가을(10~11월)에 내리는 첫 비입니다. 굳은 땅을 적셔 밭을 갈게 합니다 "+V("신11:14","이른비"))+refRow("늦은 비","봄(3~4월)에 내리는 마지막 비입니다. 이삭이 여물게 합니다 "+V("약5:7","늦은 비"))+
  '<table class="utab three"><tr><th>우리 달</th><th>날씨와 들일</th><th>절기와 성경</th></tr>'+[
@@ -4793,13 +4885,32 @@ var SAY=[
 ["종려 주일","예수님이 예루살렘에 들어가신 날. 부활절 한 주 앞","","요12:13","종려나무","ref:week"],
 ["고난주간","부활절 앞 한 주. 예수님의 고난과 죽으심을 생각하며 보냅니다","","눅22:15","고난을 받기 전에","ref:week"],
 ["부활절","예수님이 살아나신 것을 기념하는 날","춘분이 지나 첫 보름달이 뜬 다음 주일이라 해마다 날짜가 바뀝니다.","막16:6","살아나셨고","ref:week"],
-["성령 강림절","오순절에 성령이 오신 것을 기념하는 날. 부활절에서 일곱 주 뒤","","행2:4","성령의 충만함","map:19"]
+["성령 강림절","오순절에 성령이 오신 것을 기념하는 날. 부활절에서 일곱 주 뒤","","행2:4","성령의 충만함","map:19"],
+["소천","교인이 세상을 떠났다는 말","'하늘의 부르심을 받음'이라는 뜻으로 교회에서 쓰는 한자말입니다. '소천받으셨다'가 맞다고 보는 이도 있고, '별세하셨다'나 '하나님의 부르심을 받았다'는 말을 권하는 교회도 있습니다.","빌1:23","그리스도와 함께 있을","","life"],
+["심방","목사나 교인이 다른 교인의 집과 병원, 일터를 찾아가 함께 예배하고 살피는 일","","행20:20","각 집에서나","","life"],
+["통성기도","모인 사람이 다 같이 소리를 내어 저마다 드리는 기도","한국 교회에서 널리 드리는 방식입니다. 처음 교회도 한마음으로 소리를 높여 기도했습니다 "+V("행4:24","소리를 높여")+". 조용히 드리는 기도보다 낫다는 뜻은 아닙니다.","","","","life"],
+["중보기도","다른 사람을 위해 드리는 기도","하나님과 사람 사이의 중보는 예수님 한 분이시라(딤전 2:5), '이웃을 위한 기도'나 '도고'라고 부르는 교회도 있습니다. 도고는 남을 위해 구하는 기도를 이르는 말입니다.","딤전2:1","도고와","","life"],
+["새벽기도","날마다 이른 아침에 모여 드리는 기도회","한국 교회에서 1900년대 초부터 널리 퍼졌습니다. 성경이 정한 모임은 아닙니다.","막1:35","새벽 오히려 미명에","","life"],
+["구역, 속회, 목장","가까이 지내는 교인 몇 집이 모이는 작은 모임","이름은 교회마다 다릅니다. 장로교회는 구역, 감리교회는 속회라고 불러 왔고, 요즘은 목장, 순, 셀이라고도 합니다.","행2:46","집에서 떡을 떼며","","life"],
+["목사, 강도사, 전도사","말씀을 전하고 교인을 돌보는 사람들","전도사는 신학을 배우거나 마치고 교회 일을 돕는 사람, 강도사는 설교할 자격을 인정받고 목사 안수를 앞둔 사람입니다. '강도'는 말씀을 풀어 전한다는 뜻입니다. 강도사와 전도사는 교단이 정한 직분이라, 강도사를 두지 않는 교단도 있습니다.","엡4:11","목사와 교사로","","life"],
+["당회, 노회, 총회","장로교회의 세 단계 회의","당회는 한 교회의 목사와 장로, 노회는 한 지역 교회들의 목사와 장로 대표, 총회는 교단 전체의 회의입니다. 장로교회는 사도와 장로들이 모여 의논한 일을 본보기로 봅니다 "+V("행15:6","사도와 장로들이")+". 감리교회나 침례교회는 짜임이 다릅니다.","","","ref:qna","life"],
+["학습, 입교","학습은 세례를 앞두고 배우는 과정, 입교는 스스로 믿음을 고백하고 정식 교인이 되는 일","교단마다 다릅니다. 장로교회에서는 아기 때 세례받은 사람이 자라서 입교하고, 감리교회에서는 어른이 되어 세례받은 사람도 입교합니다. 학습을 두지 않는 교단도 있습니다.","롬10:10","입으로 시인하여","","life"],
+["주일","일요일. 예수님이 살아나신 날이라 '주님의 날'이라고 부릅니다","","계1:10","주의 날에","ref:qna","life"],
+["봉헌","예배 때 헌금을 드리는 순서","","고후9:7","즐겨 내는 자를","","life"],
+["간증","하나님이 자기 삶에 하신 일을 사람들 앞에서 이야기하는 것","","시66:16","행하신 일을","","life"],
+["은혜받다","설교나 찬송에서 깨달음과 감동을 얻었다는 뜻으로 쓰는 말","본디 은혜는 받을 자격이 없는 사람에게 하나님이 거저 주시는 사랑입니다 "+V("엡2:8","은혜를 인하여")+".","","","","life"],
+["시험 들다","교회 일이나 사람 때문에 마음이 상해 믿음이 흔들린다는 뜻으로 쓰는 말","성경에서는 유혹에 넘어가 죄에 빠지는 것을 이르는 말입니다 "+V("마26:41","시험에 들지")+".","","","","life"],
+["영접","예수님을 구주로 믿고 받아들이는 일","","요1:12","영접하는 자","","life"],
+["모태신앙","믿는 부모에게서 태어나 어려서부터 교회에 다닌 사람","믿음이 핏줄로 이어진다는 뜻은 아닙니다(요 1:13).","딤후1:5","외조모 로이스와","","life"],
+["성도","교인을 두루 부르는 말","몇몇 뛰어난 사람이 아니라, 예수님을 믿어 하나님의 백성이 된 사람 모두를 가리킵니다.","롬1:7","성도로","","life"],
+["사경회, 부흥회","며칠 동안 모여 말씀을 듣고 기도하는 모임","사경회는 '성경을 살펴 공부하는 모임'이라는 뜻으로, 한국 교회 초기부터 있던 이름입니다.","느8:8","그 뜻을 해석하여","","life"]
 ];
 function sayRow(a){
-  return '<div class="rrow"><span class="rn">'+a[0]+"</span> "+a[1]+" "+V(a[3],a[4])+(a[2]?'<span class="sub">'+a[2]+"</span>":"")+(a[5]?(a[5].indexOf("map:")===0?toMap(a[5].slice(4),"지도"):toRef(a[5].slice(4),"이어지는 글")):"")+"</div>";
+  return '<div class="rrow"><span class="rn">'+a[0]+"</span> "+a[1]+" "+(a[3]?V(a[3],a[4]):"")+(a[2]?'<span class="sub">'+a[2]+"</span>":"")+(a[5]?(a[5].indexOf("map:")===0?toMap(a[5].slice(4),"지도"):toRef(a[5].slice(4),"이어지는 글")):"")+"</div>";
 }
-var SAY_H="교회에서 늘 쓰지만 개역한글 본문에는 그대로 나오지 않는 말입니다. 그래서 찾기에 넣어도 본문에서는 그 뜻으로 나오지 않습니다. 어느 절에서 온 말인지 적었습니다."+SAY.map(sayRow).join("");
-BASICS.splice(3,0,{id:"say",g:"기초 상식",t:"교회에서 쓰는 말",s:"오병이어, 산상수훈, 탕자, 사순절 등 "+SAY.length+"가지",h:SAY_H});
+var SAY_H="교회에서 늘 쓰지만 개역한글 본문에는 그대로 나오지 않는 말입니다. 그래서 찾기에 넣어도 본문에서는 그 뜻으로 나오지 않습니다. 어느 절에서 온 말인지 적었습니다."+SAY.filter(function(a){return !a[6];}).map(sayRow).join("")+
+ '<div class="refGroup">교회 생활에서 듣는 말</div>성경 이야기보다 교회에서 지내며 자주 듣는 말입니다. 교단과 교회마다 쓰임이 조금씩 다릅니다. 절은 이 말과 이어지는 말씀입니다.'+SAY.filter(function(a){return a[6];}).map(sayRow).join("");
+BASICS.splice(3,0,{id:"say",g:"기초 상식",t:"교회에서 쓰는 말",s:"오병이어, 산상수훈, 소천, 심방, 당회 등 "+SAY.length+"가지",h:SAY_H});
 BASICS=BASICS.concat([
  {id:"sign",t:"예수님의 기적과 비유",s:"어느 복음서 몇 장에 있나",h:SIGN_H},{id:"iam",t:"요한복음의 일곱 표적과 '나는 …이다'",s:"생명의 떡, 세상의 빛, 선한 목자",h:IAM_H},
  {id:"fulfil",t:"구약의 약속과 신약의 이루어짐",s:"신약이 옮겨 적은 구약 말씀",h:FUL_H},{id:"reign",t:"왕과 선지자, 누가 같은 때인가",s:"북이스라엘과 남유다를 나란히 · 그림",h:REIGN_H},
@@ -4821,10 +4932,10 @@ function wordList(q){
 var refTop=0;
 function nbDots(h){return h.replace(/(<button class="vr"[^>]*>[^<]*<\/button>)([.,)]+)/g,'<span class="nb">$1$2</span>');}   // 마침표만 다음 줄로 넘어가지 않게
 function renderRefs(id){
-  var box=$("refList"),g="",list=REFS,here=state.view==="reader"&&BIBLE,ws=here?wordsInChapter():[],qs=here?qnaHere():[],ts=here?twinsHere():[];box.innerHTML="";
-  if(ws.length||qs.length||ts.length)list=[{g:"기초 상식",t:"이 장에서 알아둘 것",
+  var box=$("refList"),g="",list=REFS,here=state.view==="reader"&&BIBLE,ws=here?wordsInChapter():[],qs=here?qnaHere():[],ts=here?twinsHere():[],tl=here?tlHere():-1;box.innerHTML="";
+  if(ws.length||qs.length||ts.length||tl>=0)list=[{g:"기초 상식",t:"이 장에서 알아둘 것",
     s:refStr(state.book,state.ch)+(ws.length?" · 낱말 "+ws.length+"개":"")+(qs.length?" · 질문 "+qs.length+"가지":"")+(ts.length?" · 비슷한 이야기 "+ts.length+"쌍":""),
-    h:(ts.length?'<div class="refGroup">비슷하지만 다른 이야기</div>'+ts.map(twinRow).join(""):"")+(qs.length?'<div class="refGroup">질문</div>'+qs.map(qaRow).join(""):"")+(ws.length&&(qs.length||ts.length)?'<div class="refGroup">낱말</div>':"")+ws.map(function(x){return wordRow(x[0],x[1]);}).join("")}].concat(REFS);
+    h:(tl>=0?'<div class="rrow"><span class="rn">이때는 언제인가</span> '+(TL_ROWS[tl].yl||TL_ROWS[tl].y+"년쯤")+". "+TL_ROWS[tl].b.h+" "+toTl(tl,"같은 때 세계와 우리나라")+"</div>":"")+(ts.length?'<div class="refGroup">비슷하지만 다른 이야기</div>'+ts.map(twinRow).join(""):"")+(qs.length?'<div class="refGroup">질문</div>'+qs.map(qaRow).join(""):"")+(ws.length&&(qs.length||ts.length)?'<div class="refGroup">낱말</div>':"")+ws.map(function(x){return wordRow(x[0],x[1]);}).join("")}].concat(REFS);
   list.forEach(function(r){
     if(r.g!==g){g=r.g;var gd=document.createElement("div");gd.className="refGroup";gd.textContent=g;box.appendChild(gd);}
     var item=document.createElement("div");item.className="refItem";
@@ -4849,6 +4960,7 @@ function renderRefs(id){
   box.onclick=function(e){
     var b=e.target,d=b.dataset||{};
     if(d.road){closeRefs();openMap(null,false,d.road);}
+    else if(d.tl){closeRefs();openTl(+d.tl);}
     else if(d.refid){var to=box.querySelector('.refItem[data-id="'+d.refid+'"]');if(to){to.openIt();box.scrollTop=to.offsetTop-box.offsetTop;}}
     else if(d.book){closeRefs();state.book=+d.book;go("chapter");}
     else if(d.day)b.closest(".week").innerHTML=nbDots(weekHtml(+d.day));
@@ -4872,6 +4984,222 @@ function reopenRefs(){$("refDim").classList.remove("hidden");$("refModal").class
 function closeRefs(){
   if(!$("refModal").classList.contains("hidden"))refTop=$("refList").scrollTop;
   $("refDim").classList.add("hidden");$("refModal").classList.add("hidden");
+}
+
+/* ===== 성경과 세계 연대표(16판) =====
+   TL_ROWS: 줄 하나 = 한 시대. y 때, m 지도, ch 이 줄을 권할 장, yl 장에서 권할 때 쓸 말,
+     b 성경{h 제목, bk 책, t [[꼬리표, 글]], go 지도 단추}, w 세계, c 중국, k 한국 {p 나라·시대, t [글]}
+   글 속의 "+V("절","본문 낱말")+"은 절 단추, "+toMap("번호","이름")+"은 지도 단추가 된다(g1.py가 바꾼다). */
+var TL_ROWS=[
+{y:"BC 1900~1700",m:"a",ch:"창37-50",b:{h:"야곱 집안이 애굽으로",bk:"창세기 37~50장",t:[["","요셉이 애굽의 총리가 됨 "+V("창41:41","총리하게")],["","야곱과 온 집안 칠십 명이 고센 땅으로 내려감 "+V("창46:27","칠십명이었더라")],["견해","출애굽을 이른 연대로 보면 사백삼십 년 "+V("출12:40","사백 삼십년이라")+" 앞인 1876년쯤. 더 늦은 때로 보는 이도 있음"],["책","욥기에는 때가 적혀 있지 않음. 이 무렵의 이야기로 보는 이가 많음"]],go:toMap("2","요셉이 팔려간 길")},
+ w:{p:"애굽 중왕국 · 바벨론",t:["함무라비 법전 1750년쯤","크레타섬의 크노소스 궁전"]},c:{p:"얼리터우 문화",t:["옛 책의 하나라로 보는 이가 많으나 조심하는 이도 있음"]},k:{p:"청동기 시대로",t:["바뀐 때는 견해가 갈림","단군이 나라를 세웠다는 2333년은 조선 때 책 『동국통감』의 셈"]}},
+{y:"BC 1700~1500",m:"b",ch:"출1",b:{h:"애굽에서 큰 민족이 됨",bk:"출애굽기 1장",t:[["","자손이 번성해 온 땅에 가득해짐 "+V("출1:7","온 땅에 가득하게")],["","요셉을 알지 못하는 새 왕이 일어나 종으로 부림 "+V("출1:8","새 왕이")]]},
+ w:{p:"힉소스 · 헷",t:["아시아에서 온 힉소스가 애굽 북쪽을 다스림 1650~1550년쯤","애굽 신왕국 시작 1550년쯤"]},c:{p:"상나라(은나라)",t:["1600년쯤 시작"]},k:{p:"청동기 시대",t:["민무늬 토기가 나타남. 1500년쯤으로 보는 이가 많음"]}},
+{y:"BC 1500~1400",m:"c",ch:"출2-40 레1-27 민1-36 신1-34 수1-24",yl:"BC 15세기 또는 13세기",b:{h:"출애굽 (이른 연대로 볼 때)",bk:"출애굽기~여호수아",t:[["","애굽에서 나온 지 사백팔십 년에 성전을 짓기 시작했다는 말 "+V("왕상6:1","사백 팔십년이요")+"을 그대로 세면 1446년쯤. 이때 라암셋(출 1:11)은 뒷날의 이름으로 고쳐 적은 것으로 풀이함"],["사람","모세, 아론, 미리암, 여호수아"]],go:toMap("3","출애굽 여정")},
+ w:{p:"애굽 신왕국 · 미탄니",t:["투트모세 3세의 므깃도 싸움 1457년쯤"]},c:{p:"상나라",t:["청동 그릇이 발달함"]},k:{p:"청동기 시대",t:["반달 돌칼로 이삭을 거둠"]}},
+{y:"BC 1400~1200",m:"d",b:{h:"출애굽 (늦은 연대로 볼 때)",bk:"출애굽기~여호수아",t:[["","라암셋 성을 지었다는 말 "+V("출1:11","라암셋을")+"을 들어 1260년쯤으로 보는 이도 많음. 이때 사백팔십 년은 열두 세대를 뜻하는 수로 풀이함"],["","가나안 땅을 차지하고 지파마다 나눔 "+V("수11:23","지파의 구별을")+". 이른 연대로 보면 이때는 벌써 사사 시대"]],go:toMap("18","여호수아가 들어간 길")+" "+toMap("t0","열두 지파의 땅")},
+ w:{p:"애굽 · 헷",t:["투탕카멘 1330년쯤","람세스 2세와 헷의 카데시 싸움 1274년쯤","애굽 비석에 '이스라엘' 1208년쯤. 성경 밖에서 가장 오래된 기록으로 봄"]},c:{p:"상나라",t:["은허로 도읍을 옮김 1300년쯤","갑골 글자"]},k:{p:"청동기 시대",t:["청동은 귀해서 농사 연장은 여전히 돌과 나무"]}},
+{y:"BC 1200~1050",m:"e",ch:"삿1-21 룻1-4 삼상1-7",b:{h:"사사 시대",bk:"사사기, 룻기, 사무엘상 1~7장",t:[["","왕이 없어 저마다 제 생각에 옳은 대로 하던 때 "+V("삿21:25","그 소견에")],["견해","출애굽을 이른 연대로 보면 1375년쯤부터"],["사사","드보라, 기드온, 입다, 삼손, 엘리"],["사람","룻도 이때 사람 "+V("룻1:1","사사들의")]],go:toMap("t2","사사 열두 명")},
+ w:{p:"큰 나라들이 흔들림",t:["헷이 무너짐 1200년쯤","바다 사람들이 애굽을 침. 블레셋도 그 하나","트로이 전쟁 이야기의 배경"]},c:{p:"상나라 끝 무렵",t:["쓰촨 싼싱두이의 청동 탈"]},k:{p:"청동기 시대",t:["고인돌(시작한 때는 견해가 갈림)"]}},
+{y:"BC 1050~930",m:"f",ch:"삼상8-31 삼하1-24 왕상1-11 대상10-29 대하1-9",b:{h:"한 나라, 세 임금",bk:"사무엘상 8장~열왕기상 11장, 역대상 10장~역대하 9장, 시편의 많은 시, 잠언, 전도서, 아가",t:[["왕","사울, 다윗(1010년쯤 "+V("삼하5:4","사십년을")+"), 솔로몬(970년쯤)"],["선지자","사무엘, 나단, 갓"],["","성전을 짓기 시작 966년쯤 "+V("왕상6:1","전 건축하기를")]],go:toMap("k3","다윗과 솔로몬 때의 나라")},
+ w:{p:"두로(페니키아)",t:["두로 왕 히람이 백향목을 보냄 "+V("삼하5:11","히람이"),"페니키아 글자가 헬라 글자와 로마자의 뿌리가 됨"]},c:{p:"주나라",t:["상나라를 무너뜨림 1046년쯤","친척과 공신에게 땅을 나누어 다스리게 함"]},k:{p:"청동기 시대",t:["비파 모양의 청동 칼이 나타남"]}},
+{y:"BC 930~850",m:"g",ch:"왕상12-22 왕하1-2 대하10-20",b:{h:"두 나라로 갈라짐",bk:"열왕기상 12장~열왕기하 2장, 역대하 10~20장",t:[["","유다와 베냐민만 다윗의 집을 따름 "+V("대하11:12","유다와 베냐민이")],["남유다","르호보암, 아사, 여호사밧"],["북이스라엘","여로보암, 오므리, 아합"],["선지자","아히야, 엘리야, 미가야"]],go:toMap("k0","두 나라로 갈라질 때")+" "+toMap("4","엘리야가 다닌 길")},
+ w:{p:"앗수르가 커짐",t:["애굽 왕 시삭이 예루살렘을 침 925년쯤 "+V("왕상14:25","시삭이"),"카르카르 싸움 853년. 앗수르 비석에 아합의 이름"]},c:{p:"주나라",t:["청동 그릇에 왕들의 일을 새김"]},k:{p:"청동기 시대",t:["고조선이 선 때와 자리는 견해가 갈림"]}},
+{y:"BC 850~750",m:"g",ch:"왕하3-14 대하21-26 욘1-4 암1-9 호1-14",b:{h:"엘리사와 여로보암 2세의 때",bk:"열왕기하 3~14장, 역대하 21~26장, 요나, 아모스, 호세아",t:[["","북이스라엘이 잃은 땅을 되찾음 "+V("왕하14:25","지경을 회복하되")],["남유다","요아스, 아마샤, 웃시야"],["북이스라엘","예후, 여로보암 2세"],["선지자","엘리사, 요나, 아모스, 호세아"]],go:toMap("5","엘리사가 다닌 길")},
+ w:{p:"헬라와 로마의 시작",t:["모압 왕 메사의 비석 840년쯤","첫 올림피아 경기 776년, 로마를 세움 753년. 둘 다 전해 오는 해"]},c:{p:"주나라 → 춘추 시대",t:["841년부터 해마다 이어지는 기록","도읍을 동쪽으로 옮김 770년"]},k:{p:"청동기 시대",t:["비파 모양 청동 칼이 한반도 남쪽까지 퍼짐"]}},
+{y:"BC 750~680",m:"s",ch:"왕하15-20 대하27-32 사1-66 미1-7",b:{h:"북이스라엘이 무너짐",bk:"열왕기하 15~20장, 역대하 27~32장, 이사야, 미가",t:[["","앗수르가 사마리아를 무너뜨림 722년쯤 "+V("왕하17:6","사마리아를 취하고")],["","산헤립이 유다에 쳐들어옴 701년 "+V("왕하18:13","산헤립이")],["남유다","요담, 아하스, 히스기야"],["북이스라엘","베가, 호세아(마지막 왕)"],["선지자","이사야, 미가. 호세아도 이때까지 "+V("호1:1","히스기야가")]],go:toMap("k1","북이스라엘이 무너질 때")+" "+toMap("e0","앗수르")},
+ w:{p:"앗수르",t:["디글랏 빌레셀, 살만에셀, 사르곤, 산헤립","구스 사람 왕들이 애굽을 다스림 "+V("왕하19:9","디르하가가")]},c:{p:"춘추 시대",t:["제후의 나라들이 겨룸"]},k:{p:"청동기 시대",t:["논을 만들어 벼농사가 커짐. 부여 송국리 마을"]}},
+{y:"BC 680~586",m:"h",ch:"왕하21-25 대하33-36 나1-3 습1-3 합1-3 렘1-52",b:{h:"유다의 마지막",bk:"열왕기하 21~25장, 역대하 33~36장, 나훔, 스바냐, 하박국, 예레미야",t:[["","성전에서 율법책을 찾음 622년쯤 "+V("왕하22:8","율법책을")],["","바벨론으로 끌려감 605년쯤 "+V("단1:1","예루살렘에 이르러")+", 597년 "+V("왕하24:14","사로잡아")],["","예루살렘과 성전이 무너짐 586년쯤 "+V("왕하25:9","여호와의 전과")],["왕","므낫세, 요시야, 여호야김, 시드기야"],["선지자","나훔, 스바냐, 예레미야, 하박국"]],go:toMap("k2","유다만 남았을 때")+" "+toMap("e1","바벨론")},
+ w:{p:"앗수르 → 바벨론",t:["니느웨가 무너짐 612년","느부갓네살이 왕이 됨 605년","아테네 솔론의 개혁 594년쯤"]},c:{p:"춘추 시대",t:["제 환공, 진 문공"]},k:{p:"고조선",t:["중국 책 『관자』에 조선이 나옴. 책은 훨씬 뒤에 엮음"]}},
+{y:"BC 586~538",m:"i",ch:"애1-5 겔1-48 단1-12 옵1",b:{h:"바벨론 포로",bk:"예레미야애가, 에스겔, 다니엘, 오바댜",t:[["선지자","에스겔(593년쯤 부르심 "+V("겔1:2","사로잡힌지")+"), 다니엘. 오바댜는 9세기로 보기도 함"],["","벨사살이 죽고 바벨론이 무너짐 539년 "+V("단5:30","벨사살이")],["","고레스가 돌아가 성전을 지으라고 함 538년 "+V("스1:2","전을 건축하라")]],go:toMap("6","바벨론 포로의 길")},
+ w:{p:"바벨론 → 바사",t:["고레스가 바벨론을 차지함 539년","석가모니 6~5세기(견해가 갈림)"]},c:{p:"춘추 시대",t:["공자가 태어남 551년"]},k:{p:"고조선",t:["남쪽에서는 고인돌을 많이 세움. 화순 고인돌"]}},
+{y:"BC 538~430",m:"j",ch:"스1-10 느1-13 에1-10 학1-2 슥1-14 말1-4",b:{h:"돌아와 다시 세움",bk:"에스라, 느헤미야, 에스더, 학개, 스가랴, 말라기",t:[["","성전을 다시 지음 515년쯤 "+V("스6:15","필역하니라")],["","에스더가 왕후가 됨 479년쯤 "+V("에2:16","에스더가")],["","에스라가 돌아옴 458년쯤 "+V("스7:7","아닥사스다왕 칠년에")+", 느헤미야가 돌아옴 445년쯤 "+V("느2:1","아닥사스다왕 이십년")],["선지자","학개, 스가랴, 말라기. 요엘은 이때로도, 요아스 왕 때(9세기)로도 봄"]],go:toMap("15","포로에서 돌아온 길")+" "+toMap("e2","바사")},
+ w:{p:"바사와 헬라",t:["로마가 왕을 없앰 509년(전해 오는 해)","살라미스 싸움 480년. 바사 왕은 크세르크세스, 곧 아하수에로 "+V("에1:1","아하수에로왕"),"소크라테스 469~399년쯤"]},c:{p:"춘추 → 전국 시대",t:["공자가 죽음 479년"]},k:{p:"고조선",t:["중심지는 요동, 평양, 옮겨 갔다는 세 견해가 있음"]}},
+{y:"BC 430~332",m:"j",b:{h:"구약과 신약 사이",bk:"",t:[["","말라기 뒤로 약 사백 년. 유대는 바사 아래 있었음"]]},
+ w:{p:"헬라",t:["소크라테스가 죽음 399년","알렉산더가 바사를 이김 333~331년 "+V("단8:21","헬라 왕이요")]},c:{p:"전국 시대",t:["맹자, 장자","진나라 상앙의 개혁"]},k:{p:"고조선",t:["쇠 연장이 들어옴 4~3세기쯤. 견해가 갈림"]}},
+{y:"BC 332~167",m:"l",b:{h:"헬라 아래에서",bk:"다니엘 11장이 말한 때",t:[["","유대는 먼저 남방 왕(애굽), 200년쯤부터 북방 왕(시리아) 아래 있었음 "+V("단11:5","남방의 왕은")],["","구약을 헬라 말로 옮김(칠십인역) 3세기부터"],["","안티오쿠스 4세가 성전을 더럽힘 167년 "+V("단11:31","성소")]],go:toMap("e3","알렉산더의 나라")+" "+toMap("e4","남방 왕과 북방 왕")},
+ w:{p:"알렉산더 뒤의 나라들",t:["알렉산더가 죽음 323년","한니발이 알프스를 넘음 218년"]},c:{p:"진 → 한",t:["진시황이 하나로 합침 221년","진나라가 무너짐 206년, 한나라가 하나로 합침 202년"]},k:{p:"고조선 → 위만 조선",t:["연나라와 맞서며 왕이라 부름 4세기 끝 무렵","위만이 왕이 됨 194년쯤"]}},
+{y:"BC 167~37",m:"m",b:{h:"마카비에서 헤롯까지",bk:"",t:[["","유다 마카비가 성전을 되찾아 다시 바침 164년쯤. 수전절의 유래 "+V("요10:22","수전절이")],["","유대 사람의 왕조(하스몬)가 다스림"],["","로마의 폼페이우스가 예루살렘에 들어옴 63년"],["","헤롯이 로마의 힘으로 왕이 되어 예루살렘을 차지함 37년"]]},
+ w:{p:"로마",t:["율리우스 카이사르가 죽음 44년","클레오파트라"]},c:{p:"한나라",t:["무제, 비단길이 열림","사마천의 『사기』"]},k:{p:"고조선이 무너짐 108년",t:["한나라가 낙랑군 등을 둠","신라가 섬 57년, 고구려가 섬 37년(『삼국사기』의 해)"]}},
+{y:"BC 37~AD 30",m:"n",ch:"마1-28 막1-16 눅1-24 요1-21",b:{h:"예수님",bk:"마태복음, 마가복음, 누가복음, 요한복음(이때의 일을 적은 책. 쓴 것은 그 뒤)",t:[["","나심 BC 6~4년쯤, 헤롯 대왕 때 "+V("마2:1","헤롯왕 때에")],["","가르치기 시작하심 AD 27~29년쯤 "+V("눅3:23","삼십세쯤")],["","십자가와 부활 AD 30년쯤. 33년으로 보기도 함 "+V("막16:6","살아나셨고")],["사람","세례 요한, 열두 제자"]],go:toMap("8","예수님의 공생애")+" "+toMap("g0","예수님이 나실 때")},
+ w:{p:"로마 황제의 때",t:["아구스도 BC 27~AD 14년 "+V("눅2:1","아구스도가"),"디베료 AD 14~37년 "+V("눅3:1","디베료")]},c:{p:"한 → 신 → 후한",t:["왕망의 신나라 AD 9~23년","후한이 섬 AD 25년"]},k:{p:"여러 나라가 자라남",t:["백제가 섬 BC 18년(『삼국사기』의 해)"]}},
+{y:"AD 30~60",m:"n",ch:"행1-26 살전1-5 살후1-3 고전1-16 고후1-13 갈1-6 롬1-16 약1-5",b:{h:"교회의 시작과 바울",bk:"사도행전 1~26장",t:[["","오순절에 성령이 오심 30년쯤 "+V("행2:4","성령의 충만함")],["","바울이 다메섹 가는 길에 예수님을 만남 34년쯤 "+V("행9:5","핍박하는 예수라")],["","바울의 세 번 전도 여행 47~57년쯤. 그 사이 예루살렘 회의 49년쯤 "+V("행15:6","의논하러")],["편지","데살로니가, 고린도, 로마서가 이때. 갈라디아서와 야고보서도 이때로 보는 이가 많음"],["사람","베드로, 스데반, 바울, 바나바"]],go:toMap("9","바울 1차")+" "+toMap("10","2차")+" "+toMap("11","3차")},
+ w:{p:"로마",t:["글라우디오 41~54년 "+V("행18:2","글라우디오가"),"네로가 황제가 됨 54년"]},c:{p:"후한",t:["광무제가 나라를 다시 세움 25~57년"]},k:{p:"고구려, 신라, 백제, 가야",t:["김수로왕 42년(『삼국유사』)","고구려 태조왕 53년부터(『삼국사기』)"]}},
+{y:"AD 60~100",m:"n",ch:"행27-28 엡1-6 빌1-4 골1-4 몬1 딤전1-6 딤후1-4 딛1-3 벧전1-5 벧후1-3 히1-13 유1 요일1-5 요이1 요삼1 계1-22",b:{h:"로마의 바울, 무너진 성전",bk:"사도행전 27~28장, 편지들, 요한계시록",t:[["","바울이 로마에 갇힘 60~62년쯤 "+V("행28:30","온 이태를")+". 바울과 베드로는 네로 때 순교했다고 전해 옴"],["","예루살렘과 성전이 무너짐 70년 "+V("막13:2","돌 하나도")],["편지","에베소서, 빌립보서, 골로새서, 빌레몬서는 갇혀서 쓴 편지 "+V("엡3:1","갇힌 자")+". 이때 로마에서 쓴 것으로 보는 이가 많음"],["편지","디모데, 디도, 베드로의 편지도 60년대로 보는 이가 많음"],["책","요한계시록은 95년쯤으로 보는 이가 많음 "+V("계1:9","밧모라")+". 60년대로 보기도 함"]],go:toMap("12","바울의 로마 항해")+" "+toMap("e5","로마")+" "+toMap("16","일곱 교회")},
+ w:{p:"로마",t:["로마의 큰불 64년. 네로가 그리스도인에게 죄를 씌워 박해함","폼페이가 화산재에 묻힘 79년"]},c:{p:"후한",t:["불교가 들어옴 67년(전해 오는 이야기)","반초가 서역으로 감 73년"]},k:{p:"고구려, 신라, 백제, 가야",t:["신라와 가야가 싸움 77년(『삼국사기』)"]}}
+];
+/* 13판의 큰 나라들(e_)에 없던 옛 나라의 땅. 가장 넓었던 무렵을 도시와 강, 산줄기 자리로 어림해 새로 그렸다. [위도, 경도] */
+(function(T){Object.keys(T).forEach(function(k){LANDS[k]=T[k];});})({
+e_ham:{n:"바벨론",p:[[36.6,43.3],[36.0,44.4],[34.6,45.2],[33.4,46.2],[32.2,47.2],[31.0,48.0],[29.9,48.6],[30.3,46.9],[31.3,44.3],[32.6,42.6],[33.9,40.8],[34.9,40.0],[35.2,40.8],[35.3,42.6]]},
+e_hyk:{n:"힉소스",p:[[31.9,30.0],[31.9,32.4],[31.5,34.0],[31.2,34.6],[30.4,33.6],[29.9,32.6],[28.0,31.4],[27.5,31.0],[27.6,30.3],[29.0,29.9],[30.6,29.6]]},
+e_the:{n:"애굽",p:[[27.6,30.3],[27.5,31.0],[28.0,31.4],[27.2,32.4],[26.4,33.4],[24.0,34.0],[23.9,31.8],[26.0,31.0]]},
+e_hit:{n:"헷",p:[[40.9,33.0],[41.0,36.0],[40.0,37.2],[38.6,37.4],[37.5,36.0],[37.4,33.6],[38.4,32.0],[39.8,31.8]]},
+e_hi2:{n:"헷",p:[[40.9,31.5],[41.2,36.0],[40.2,38.8],[39.0,39.6],[37.6,38.9],[36.6,38.6],[35.6,38.4],[34.7,37.2],[34.5,35.7],[35.9,35.4],[36.6,36.0],[36.0,34.0],[36.0,32.5],[37.4,30.5],[38.4,28.6],[39.8,29.0]]},
+e_mit:{n:"미탄니",p:[[37.9,38.5],[38.0,41.5],[37.5,43.6],[36.2,44.8],[35.2,44.2],[35.2,41.2],[35.5,38.6],[35.5,36.6],[36.6,36.4]]},
+e_eg1:{n:"애굽",p:[[31.9,28.6],[31.9,32.4],[31.5,34.0],[33.0,34.6],[35.4,35.3],[35.3,36.6],[34.3,36.9],[33.3,36.7],[32.0,36.1],[30.9,35.5],[29.5,34.9],[28.6,34.4],[29.4,32.5],[27.4,33.7],[24.0,35.6],[20.5,37.4],[20.5,30.0],[24.0,31.2],[26.0,30.0],[28.6,28.6],[30.4,27.6]]},
+e_eg2:{n:"애굽",p:[[31.9,28.6],[31.9,32.4],[31.5,34.0],[33.0,34.6],[34.4,35.6],[34.4,36.5],[33.3,36.7],[32.0,36.1],[30.9,35.5],[29.5,34.9],[28.6,34.4],[29.4,32.5],[27.4,33.7],[24.0,35.6],[20.5,37.4],[20.5,30.0],[24.0,31.2],[26.0,30.0],[28.6,28.6],[30.4,27.6]]},
+e_kas:{n:"바벨론",p:[[35.0,44.2],[34.8,45.6],[33.4,46.4],[32.2,47.4],[31.0,48.0],[29.9,48.6],[30.3,46.9],[31.3,44.3],[32.6,42.6],[33.6,41.6],[34.6,42.8]]},
+e_as1:{n:"앗수르",p:[[37.9,38.9],[38.2,41.5],[37.6,43.8],[36.6,45.0],[35.4,45.0],[35.0,44.2],[34.6,42.8],[35.4,40.6],[36.0,39.0]]},
+e_as0:{n:"앗수르",p:[[37.2,42.0],[37.3,43.6],[36.4,44.6],[35.2,44.2],[34.8,43.2],[35.4,42.2]]},
+e_as7:{n:"앗수르",p:[[36.4,33.6],[37.6,33.9],[38.5,37.0],[38.4,40.3],[37.8,42.5],[37.4,44.5],[36.7,46.0],[35.2,46.9],[34.2,46.6],[33.0,47.0],[32.0,47.4],[31.0,48.0],[29.8,48.6],[30.3,46.9],[31.5,44.3],[32.8,42.3],[33.9,40.2],[34.0,38.4],[32.8,37.0],[31.3,36.5],[30.0,36.0],[29.4,35.0],[30.6,34.2],[31.2,33.8],[31.8,33.6],[33.6,34.7],[35.9,35.2],[36.3,34.6]]},
+e_ela:{n:"엘람",p:[[33.9,47.2],[34.0,49.0],[32.6,51.4],[30.4,52.6],[29.0,51.6],[29.8,49.6],[31.0,48.2],[32.4,47.6]]},
+e_ma2:{n:"마게도냐",p:[[41.2,20.0],[42.4,22.0],[42.0,24.6],[40.8,25.6],[39.6,24.2],[38.7,23.4],[38.7,22.0],[39.2,20.8],[40.0,19.8]]},
+e_lyd:{n:"루디아",p:[[40.9,26.6],[41.4,29.2],[42.0,32.2],[42.0,35.4],[41.0,35.2],[39.8,34.6],[38.6,33.8],[37.6,31.2],[37.0,29.6],[37.0,27.0],[38.6,25.8],[39.8,25.8]]},
+e_ro2:{n:"로마",p:[[44.2,8.6],[44.8,10.6],[44.6,12.8],[43.4,14.8],[42.2,16.8],[40.8,19.0],[39.2,18.8],[37.6,17.2],[36.0,15.6],[36.8,11.8],[38.4,10.6],[38.4,7.4],[41.6,7.6],[43.4,8.0]]},
+e_ro5:{n:"로마",p:[[43.4,6.5],[46.4,6.8],[46.6,13.6],[45.4,15.0],[44.0,17.2],[42.8,19.6],[42.4,22.0],[41.4,24.2],[40.7,26.2],[41.3,29.2],[42.4,32.2],[42.6,35.0],[41.8,38.4],[40.2,39.6],[38.6,39.0],[37.2,38.0],[36.0,38.6],[34.9,38.6],[33.7,37.4],[32.6,36.9],[31.8,36.1],[31.1,35.7],[30.9,34.9],[31.2,34.0],[32.4,32.6],[33.0,29.0],[32.4,26.0],[31.2,25.4],[30.2,23.0],[30.0,20.4],[31.4,18.6],[33.8,17.0],[33.8,12.2],[33.0,11.0],[33.4,9.2],[35.0,8.0],[37.4,7.6],[40.0,6.4]]},
+e_as2:{n:"앗수르",p:[[37.9,38.9],[38.2,41.5],[37.6,43.8],[36.6,45.2],[35.2,45.0],[34.6,43.2],[34.6,41.6],[35.6,39.6],[36.6,38.4]]}
+});
+/* 나라 색은 때가 바뀌어도 그대로(시간 띠도 같은 색). is: 이스라엘은 늘 붉은색 */
+var TL_COL={eg:"#d8a63f",hk:"#a9772f",he:"#8d78b4",mi:"#5fa39a",as:"#b3694c",ba:"#5b82bd",me:"#8f9a4a",ur:"#9a9a92",pe:"#4f9168",gr:"#6f76c2",ro:"#a85a78",pa:"#7f9a5e",ph:"#7d8a94",ly:"#6fa3b0",el:"#9b8fb5",is:"#d1342f",tr:"#e59a86"};
+/* 시대마다의 지도: t 때, d 한 줄, l [색, 이름, [이름 자리], 땅들], pt 곳 [이름, 위도, 경도, 이름이 놓일 쪽, 아래로], go 길 */
+var TL_MAPS={
+a:{t:"BC 1750년쯤",d:"애굽 중왕국과 함무라비의 바벨론",l:[["eg","애굽",[27.0,30.6],"e_egy"],["ba","바벨론",[33.6,45.4],"e_ham"]],go:[[31.25,34.8],[30.9,33.6],[30.6,31.9]],pt:[["야곱 집안이 간 길",31.25,34.8,1,1.2]]},
+b:{t:"BC 1600년쯤",d:"애굽 북쪽은 힉소스, 남쪽은 테베의 왕",l:[["hk","힉소스",[30.0,28.6],"e_hyk"],["eg","애굽",[25.6,31.0],"e_the"],["he","헷",[39.2,34.6],"e_hit"],["ba","바벨론",[32.6,44.6],"e_kas"]],pt:[["고센",30.6,31.9,1]]},
+c:{t:"BC 1450년쯤",d:"애굽이 가나안과 시리아까지 다스림",l:[["eg","애굽",[27.0,30.6],"e_eg1"],["mi","미탄니",[36.7,40.6],"e_mit"],["he","헷",[39.2,34.6],"e_hit"],["ba","바벨론",[32.6,44.6],"e_kas"]],pt:[["시내산(전해 오는 자리)",28.54,33.97,1]]},
+d:{t:"BC 1250년쯤",d:"애굽과 헷이 시리아를 나누어 다스림",l:[["eg","애굽",[27.0,30.6],"e_eg2"],["he","헷",[39.0,33.4],"e_hi2"],["as","앗수르",[36.7,41.6],"e_as1"],["ba","바벨론",[32.6,44.6],"e_kas"]],pt:[["가나안",32.0,35.2,1]]},
+e:{t:"BC 1050년쯤",d:"큰 나라가 약해진 사이, 지파들과 블레셋",l:[["eg","애굽",[27.0,30.6],"e_egy"],["as","앗수르",[36.2,43.3],"e_as0"],["ba","바벨론",[32.6,44.6],"e_kas"],["ph","블레셋",[31.95,32.6],"k_phl"],["ph","",null,"k_pho"],["is","이스라엘 지파들",[33.2,30.2],"k_sam k_gal k_gil k_jud"]]},
+f:{t:"BC 960년쯤",d:"솔로몬 때의 이스라엘. 연한 색은 공을 바친 나라",l:[["eg","애굽",[27.0,30.6],"e_egy"],["as","앗수르",[36.2,43.3],"e_as0"],["ba","바벨론",[32.6,44.6],"e_kas"],["tr","",null,"k_ara k_amm k_moa k_edo u_zob"],["ph","두로",[34.1,33.6],"k_pho"],["ph","",null,"k_phl"],["is","이스라엘",[33.0,31.8],"k_mis k_sam k_gal k_gil k_jud"]]},
+g:{t:"BC 850년쯤",d:"북이스라엘과 남유다, 다가오는 앗수르",l:[["eg","애굽",[27.0,30.6],"e_egy"],["as","앗수르",[36.6,41.8],"e_as2"],["ur","아라랏",[39.2,43.2],"e_urt"],["ba","바벨론",[32.6,44.6],"e_kas"],["ph","아람",[33.7,39.0],"k_ara"],["ph","",null,"k_phl k_pho k_amm k_moa k_edo"],["is","북이스라엘",[33.6,31.4],"k_sam k_gal k_gil"],["tr","남유다",[32.0,32.2],"k_jud"]]},
+s:{t:"BC 700년쯤",d:"북이스라엘은 무너지고 유다가 남음",l:[["as","앗수르",[35.2,41.5],"e_as7"],["ur","아라랏",[39.2,43.2],"e_urt"],["el","엘람",[32.0,50.2],"e_ela"],["eg","애굽(구스 왕)",[27.0,30.6],"e_egy"],["is","유다",[32.5,32.6],"k_jud"]]},
+h:{t:"BC 660년쯤",d:"앗수르가 가장 넓었던 때. 유다는 조공을 바치며 남음",l:[["as","앗수르",[35.2,41.5],"e_ass"],["ur","아라랏",[39.2,43.2],"e_urt"],["el","엘람",[32.0,50.2],"e_ela"],["is","유다",[32.5,32.6],"k_jud"]]},
+i:{t:"BC 570년쯤",d:"바벨론이 예루살렘을 무너뜨린 뒤",l:[["ba","바벨론",[34.2,41.4],"e_bab"],["me","메대",[36.0,49.0],"e_med"],["ly","루디아",[39.2,30.6],"e_lyd"],["eg","애굽",[27.0,30.6],"e_egy"]],go:[[31.78,35.23],[35.14,36.75],[35.95,38.5],[35.9,39.3],[35.2,40.3],[34.4,41.3],[34.1,42.4],[33.3,43.6],[32.54,44.42]],pt:[["예루살렘",31.78,35.23,-1],["바벨론 성",32.54,44.42,1]]},
+j:{t:"BC 500년쯤",d:"인더스강에서 헬라 앞바다까지 바사",l:[["pe","바사",[34.0,54.5],"e_per"],["gr","헬라",[38.9,21.4],"e_gre"]],pt:[["예루살렘",31.78,35.23,1],["수산",32.19,48.26,1]]},
+l:{t:"BC 200년쯤",d:"알렉산더의 나라가 갈라진 뒤. 유대가 남방에서 북방으로 넘어갈 무렵",l:[["gr","북방 왕(시리아)",[35.0,45.0],"e_sel"],["eg","남방 왕(애굽)",[27.0,30.8],"e_pto e_jud"],["ur","마게도냐",[40.6,22.4],"e_ma2"],["ro","로마",[42.6,12.6],"e_ro2"]],pt:[["예루살렘",31.78,35.23,1]]},
+m:{t:"BC 50년쯤",d:"로마가 동쪽으로 넓어짐",l:[["ro","로마",[38.8,32.0],"e_ro5"],["eg","애굽",[27.0,30.6],"e_egy"],["pa","바대",[34.0,49.5],"e_par"]],pt:[["예루살렘",31.78,35.23,1]]},
+n:{t:"AD 30년쯤",d:"온 지중해가 로마의 땅",l:[["ro","로마",[38.8,32.0],"e_rom"],["pa","바대",[34.0,49.5],"e_par"],["is","유대와 갈릴리",[33.2,31.0],"e_jud"]],pt:[["로마",41.9,12.5,1]]}
+};
+/* 전체 시간 띠: [시작, 끝, 이름|덧붙임, 색, h:견해가 갈려 빗금 f g:시작이 흐림]. 주전은 음수. 높이가 실제 햇수 비율이다 */
+var TL_BAND=[
+["성경",[[-1876,-1446,"애굽에서","#e7b8ae"],[-1446,-1200,"출애굽·사사|때는 두 견해","#d98a7c","h"],[-1200,-1050,"사사 시대","#e7b8ae"],[-1050,-930,"세 임금","#d1342f"],[-930,-722,"두 나라","#d98a7c"],[-722,-586,"유다만","#e7b8ae"],[-586,-538,"포로","#a9847d"],[-538,-430,"돌아옴","#d98a7c"],[-430,-5,"구약과 신약|사이 사백 년","#eee3dc"],[-5,30,"예수님","#d1342f"],[30,100,"교회","#d98a7c"]]],
+["큰 나라",[[-1900,-1650,"애굽 중왕국","eg"],[-1650,-1550,"힉소스","hk"],[-1550,-1070,"애굽 신왕국","eg"],[-1070,-745,"작은 나라들|앗수르가 커짐","#ebe7dc"],[-745,-612,"앗수르","as"],[-612,-539,"바벨론","ba"],[-539,-331,"바사","pe"],[-331,-63,"헬라","gr"],[-63,100,"로마","ro"]]],
+["중국",[[-1900,-1600,"얼리터우","#e6d3bd"],[-1600,-1046,"상","#cfa67c"],[-1046,-770,"주","#e0c3a2"],[-770,-475,"춘추","#cfa67c"],[-475,-221,"전국","#e0c3a2"],[-221,-206,"진","#8f5a24"],[-206,9,"한","#cfa67c"],[9,23,"신","#8f5a24"],[25,100,"후한","#e0c3a2"]]],
+["한국",[[-1900,-900,"청동기 시대","#d5e3da","g"],[-900,-194,"고조선|견해가 갈림","#93bda8","f"],[-194,-108,"위만 조선","#5f9c80"],[-108,100,"여러 나라|삼국과 가야","#d5e3da"]]]
+];
+/* ----- 연대표 화면 -----
+   왼쪽(휴대폰은 위)에 그 시대의 지도, 오른쪽(아래)에 표. 표를 내리면 맨 위에 온 줄의 시대로 지도가 바뀐다.
+   전체 시간 띠는 넓은 화면에서는 지도 아래에 늘 보이고, 휴대폰에서는 '한눈에' 단추로 연다. */
+var TL={at:-1,top:0,w:0,box:[9.5,61,21.5,44.5]};   // box: 지도에 보일 [서, 동, 남, 북]
+TL_ROWS.forEach(function(r){   // 줄의 때를 숫자로
+  var m=/^(BC|AD) (\d+)~(AD )?(\d+)$/.exec(r.y),a=+m[2],b=+m[4];
+  r.from=m[1]==="AD"?a:-a;r.to=m[1]==="AD"||m[3]?b:-b;r.link=(r.from<0?"bc":"ad")+a;
+});
+function toTl(i,t){return '<button class="rgo sm" data-tl="'+i+'">🕰️ '+t+"</button>";}
+function tlAt(y){for(var i=0;i<TL_ROWS.length;i++)if(y<TL_ROWS[i].to)return i;return TL_ROWS.length-1;}   // 그 해가 든 줄
+function tlHere(){   // 지금 읽는 장의 시대. 없으면 -1
+  var k=BOOKS[state.book][1],c=state.ch+1,got=-1;
+  TL_ROWS.forEach(function(r,i){if(got<0&&(r.ch||"").split(" ").some(function(x){var m=/^([가-힣]+)(\d+)(?:-(\d+))?$/.exec(x);return m&&m[1]===k&&c>=+m[2]&&c<=+(m[3]||m[2]);}))got=i;});
+  return got;
+}
+function tlText(r){   // 찾기에 쓸 글만
+  return [r.b.h].concat(r.b.t.map(function(x){return x[1];}),[r.w.p],r.w.t,[r.c.p],r.c.t,[r.k.p],r.k.t).map(function(s){return s.replace(/<[^>]*>[^<]*<\/button>/g,"").trim();});
+}
+function tlCell(c,n,o){return '<div class="tlo '+c+'"><em>'+n+"</em><b>"+o.p+"</b>"+o.t.map(function(x){return "<div>"+x+"</div>";}).join("")+"</div>";}
+function tlBuild(){
+  if($("tlRows").firstChild)return;
+  $("tlRows").innerHTML='<div class="tlg tlHead"><span>성경</span><span>세계</span><span>중국</span><span>한국</span></div>'+nbDots(TL_ROWS.map(function(r,i){
+    var b=r.b;
+    return '<section class="tlRow" data-i="'+i+'"><h3 class="tlY">'+r.y+'</h3><div class="tlg"><div class="tlb"><b class="tlH">'+b.h+"</b>"+(b.bk?'<div class="tlBk">'+b.bk+"</div>":"")+
+      b.t.map(function(x){return '<div class="tlLn">'+(x[0]?'<span class="tlTag">'+x[0]+"</span>":"")+x[1]+"</div>";}).join("")+(b.go?'<div class="tlGo">'+b.go+"</div>":"")+
+      '</div><div class="tls">'+tlCell("w","세계",r.w)+tlCell("c","중국",r.c)+tlCell("k","한국",r.k)+"</div></div></section>";
+  }).join(""))+'<div class="tlFoot">연대는 어림이고 학자마다 조금씩 다릅니다. 견해가 갈리는 것은 한쪽으로 정하지 않고 나란히 적었습니다. 나라의 경계는 그 무렵을 어림해 그린 것입니다. 지도 바탕: Natural Earth</div>';
+  var bx=TL.box,q=BASEMAP.q;
+  function dd(a,z){var x=0,y=0,s="";for(var i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];s+=(i?"L":"M")+(x/q).toFixed(2)+" "+(-mercY(y/q)).toFixed(2);}return s+(z?"Z":"");}
+  var land=BASEMAP.land.map(function(a){return dd(a,1);}).join(""),top=-mercY(bx[3]);
+  $("tlMap").setAttribute("viewBox",[bx[0],top,bx[1]-bx[0],-mercY(bx[2])-top].join(" "));
+  $("tlMap").innerHTML='<defs><clipPath id="tlClip"><path d="'+land+'"/></clipPath></defs><path class="ld" d="'+land+'"/><g id="tlFill" clip-path="url(#tlClip)"></g><path class="rv" d="'+BASEMAP.river.map(function(a){return dd(a);}).join("")+'"/><path class="wt" d="'+BASEMAP.water.map(function(a){return dd(a,1);}).join("")+'"/><g id="tlLab"></g>';
+  $("tlRows").addEventListener("scroll",tlLook,{passive:true});
+}
+function tlMapDraw(k){   // 땅은 앞 시대와 겹쳐 서서히 바뀌게 켜 둔 것만 바꾼다
+  var m=TL_MAPS[k],F=$("tlFill"),L=$("tlLab"),P=landPaths(),g=F.querySelector('[data-k="'+k+'"]'),y=function(la){return (-mercY(la)).toFixed(2);};
+  function pt(a){return a.map(function(q,i){return (i?"L":"M")+q[1].toFixed(2)+" "+y(q[0]);}).join("");}
+  if(!g){
+    F.insertAdjacentHTML("beforeend",'<g class="tlEra" data-k="'+k+'">'+m.l.map(function(r){return '<path fill="'+TL_COL[r[0]]+'" stroke="'+TL_COL[r[0]]+'" class="'+(r[0]==="is"?"is":"")+'" d="'+r[3].split(" ").map(function(n){return pt(P[n].pts)+"Z";}).join("")+'"/>';}).join("")+"</g>");
+    g=F.lastChild;g.getBoundingClientRect();   // 처음 켤 때도 서서히
+  }
+  [].forEach.call(F.children,function(e){e.classList.toggle("on",e===g);});
+  L.innerHTML=(m.go?'<path class="go" d="'+pt(m.go)+'"/>':"")+(m.pt||[]).map(function(q){
+    return '<circle class="dot" cx="'+q[2]+'" cy="'+y(q[1])+'"/><text class="pt" x="'+q[2]+'" y="'+y(q[1])+'" dx="'+(.62*q[3])+'em" dy="'+(.36+(q[4]||0)*.6)+'em" text-anchor="'+(q[3]>0?"start":"end")+'">'+q[0]+"</text>";
+  }).join("")+m.l.map(function(r){return r[2]?'<text class="'+(r[0]==="is"||r[0]==="tr"?"pt":"")+'" x="'+r[2][1]+'" y="'+y(r[2][0])+'" dy=".36em" text-anchor="middle">'+r[1]+"</text>":"";}).join("");
+  $("tlWhen").textContent=m.t;$("tlWhat").textContent=m.d;$("tlMap").setAttribute("aria-label",m.t+" 지도. "+m.d+". "+m.l.map(function(r){return r[1];}).filter(Boolean).join(", "));
+}
+function tlSet(i){
+  if(i===TL.at)return;
+  var k=TL_ROWS[i].m,old=TL.at<0?"":TL_ROWS[TL.at].m;TL.at=i;
+  if(k!==old)tlMapDraw(k);
+  [].forEach.call($("tlRows").querySelectorAll(".tlRow"),function(e,j){e.classList.toggle("on",j===i);});
+  $("tlPrev").disabled=!i;$("tlNext").disabled=i===TL_ROWS.length-1;
+  tlMark();
+}
+function tlLook(){   // 맨 위에 온 줄
+  var box=$("tlRows"),R=box.querySelectorAll(".tlRow"),y=box.scrollTop+tlHeadH()+40,k=0;
+  if(!box.clientHeight)return;TL.top=box.scrollTop;
+  [].forEach.call(R,function(e,i){if(e.offsetTop<=y)k=i;});tlSet(k);
+}
+function tlHeadH(){return $("tlRows").firstChild.offsetHeight;}   // 넓은 화면의 머리글 높이(좁은 화면은 0)
+function tlGo(i){i=Math.max(0,Math.min(TL_ROWS.length-1,i));$("tlRows").scrollTop=$("tlRows").querySelectorAll(".tlRow")[i].offsetTop-tlHeadH();tlSet(i);}
+function tlSize(){   // 글자 크기를 지도 폭에 맞추고, 마지막 줄도 맨 위까지 올라오게 아래를 비운다
+  var w=$("tlMap").getBoundingClientRect().width,R=$("tlRows"),l=R.querySelectorAll(".tlRow"),f=R.lastChild;
+  if(w)$("tlMap").style.setProperty("--u",(TL.box[1]-TL.box[0])/w);
+  if(R.clientHeight){f.style.paddingBottom="0px";f.style.paddingBottom=Math.max(16,R.clientHeight-tlHeadH()-l[l.length-1].offsetHeight-f.offsetHeight-1)+"px";}
+  tlBandDraw();
+}
+/* 전체 시간 띠 */
+var TLB={h:0,t0:-1900,t1:100,pt:24,pl:58};
+function tlY(v){return TLB.pt+(v-TLB.t0)/(TLB.t1-TLB.t0)*(TLB.h-TLB.pt-6);}
+function tlBandDraw(){
+  var e=$("tlBand"),q=e.getBoundingClientRect(),W=q.width;TLB.h=q.height;if(W<50||q.height<150)return;
+  var PL=TLB.pl,n=TL_BAND.length,g=6,w=(W-PL-g*(n-1)-2)/n,tx="",s='<defs><pattern id="tlHz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#efd0c8"/><rect width="3" height="6" fill="#e0a498"/></pattern><linearGradient id="tlFd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4ece6"/><stop offset=".45" stop-color="#93bda8"/></linearGradient><linearGradient id="tlFe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3ec"/><stop offset=".4" stop-color="#d5e3da"/></linearGradient></defs>';
+  for(var y=TLB.t0;y<=100;y+=(q.height>480?200:400)){
+    if(y+100>100&&y<100)y=100;
+    s+='<path class="ax" d="M'+(PL-4)+" "+tlY(y)+"H"+W+'"/><text class="ax" x="'+(PL-8)+'" y="'+Math.min(TLB.h-3,tlY(y)+4)+'">'+(y<0?"BC "+(-y):"AD "+y)+"</text>";
+  }
+  TL_BAND.forEach(function(B,k){
+    var x=PL+k*(w+g),cx=x+w/2;s+='<text class="hd h'+k+'" x="'+cx+'" y="14">'+B[0]+"</text>";
+    B[1].forEach(function(b){
+      var a=tlY(b[0]),z=tlY(b[1]),h=z-a,p=b[2].split("|"),f=Math.min(12.5,h-1.5),two=p[1]&&h>34,c=b[4]==="h"?"url(#tlHz)":b[4]==="f"?"url(#tlFd)":b[4]==="g"?"url(#tlFe)":TL_COL[b[3]]||b[3],
+        r='x="'+x+'" y="'+(a+.6)+'" width="'+w+'" height="'+Math.max(1,h-1.2)+'" rx="2" fill="',cl="",m=(a+z)/2;
+      if(TL_COL[b[3]])s+="<rect "+r+'#f7f5f0"/>';
+      s+="<rect "+r+c+'"'+(TL_COL[b[3]]?' fill-opacity=".62"':"")+"/>";
+      if(b[3]==="#d1342f")cl="wh";
+      if(p[0]==="예수님"){f=Math.max(f,10.5);if(h<11){cl="rd";m=a-6;}}   // 낮은 화면에서는 이름을 띠 바로 위에
+      if(f<8)return;
+      tx+='<text class="'+cl+'" font-size="'+f+'" x="'+cx+'" y="'+(m+f*.36-(two?7:0))+'">'+p[0]+"</text>"+(two?'<text class="s" font-size="10.5" x="'+cx+'" y="'+(m+11)+'">'+p[1]+"</text>":"");
+    });
+  });
+  e.setAttribute("viewBox","0 0 "+W+" "+TLB.h);
+  e.innerHTML=s+'<rect class="nb" x="'+(PL-5)+'" width="3.5" rx="1.5"/><rect class="now" x="'+(PL-3)+'" width="'+(W-PL+2)+'" rx="4"/><g class="lb">'+tx+"</g>";tlMark();
+}
+function tlMark(){   // 지금 줄의 때를 테두리로
+  var e=$("tlBand"),r=TL_ROWS[TL.at];if(!r||!e.querySelector(".now"))return;
+  var a=tlY(r.from),h=Math.max(5,tlY(r.to)-a);
+  [".now",".nb"].forEach(function(c){var x=e.querySelector(c);x.setAttribute("y",a);x.setAttribute("height",h);x.style.y=a+"px";x.style.height=h+"px";});
+}
+function tlAllShow(on){$("tlView").classList.toggle("all",on);$("tlAll").setAttribute("aria-expanded",on);$("tlAll").textContent=on?"표로":"한눈에";tlSize();}
+function openTl(i,replace){
+  overlay("tl",replace);$("tlView").classList.remove("hidden");document.body.classList.add("noScroll");
+  tlBuild();tlAllShow(false);
+  if(i==null)$("tlRows").scrollTop=TL.top;else tlGo(i);
+  tlLook();
+}
+function closeTl(){if($("tlView").classList.contains("hidden"))return;TL.top=$("tlRows").scrollTop||TL.top;$("tlView").classList.add("hidden");$("tlView").classList.remove("all");document.body.classList.remove("noScroll");}
+function reopenTl(){$("tlView").classList.remove("hidden");document.body.classList.add("noScroll");tlBuild();tlAllShow(false);
+  if(TL.want!=null){tlGo(TL.want);TL.want=null;}else $("tlRows").scrollTop=TL.top;   // want: 한눈에서 고른 시대
+  tlLook();
+}
+function bindTl(){
+  $("tlClose").onclick=function(){dismiss("tl");};
+  $("tlPrev").onclick=function(){tlGo(TL.at-1);};$("tlNext").onclick=function(){tlGo(TL.at+1);};
+  $("tlAll").onclick=function(){if($("tlView").classList.contains("all"))dismiss("tlall");else{TL.top=$("tlRows").scrollTop;overlay("tlall");tlAllShow(true);}};
+  $("tlLink").onclick=function(){var r=TL_ROWS[TL.at];shareLink(TL.at?r.link:"time","성경 지도 - 성경과 세계 연대표 "+r.y);};
+  $("tlBand").onclick=function(e){   // 누른 자리의 시대로
+    var q=this.getBoundingClientRect(),i=tlAt(TLB.t0+(e.clientY-q.top-TLB.pt)/(TLB.h-TLB.pt-6)*(TLB.t1-TLB.t0));
+    if($("tlView").classList.contains("all")){TL.want=i;dismiss("tlall");}else tlGo(i);
+  };
+  $("tlRows").onclick=function(e){
+    var d=(e.target.dataset||{});
+    if(d.road)openMap(null,false,d.road);else if(d.refid)openRefs(d.refid);else if(d.ref)goVerse(parseRef(d.ref));
+  };
+  window.addEventListener("resize",function(){if(!$("tlView").classList.contains("hidden"))tlSize();});
 }
 
 /* ================= 검색 ================= */
@@ -4908,6 +5236,7 @@ function findStuff(q){
   QNA.forEach(function(x){if(has(x[1]))add("질문",x[1],"묻기 뭐한 질문",function(){openRefs("qna",false,x[1]);});});
   TWINS.forEach(function(x){if(has(x[1]))add("글",x[1],"비슷하지만 다른 이야기",function(){openRefs("twin",false,x[1]);});});
   mapGroups().forEach(function(g){g.l.forEach(function(m){if(has(m[1])||has(m[2]))add("지도",m[1],m[2],function(){openMap(null,false,m[0]);});});});
+  if(q.length>1)TL_ROWS.forEach(function(r,i){var s=tlText(r).filter(has)[0];if(s)add("연대표",r.y+" "+r.b.h,s===r.b.h?r.w.p:s,function(){openTl(i);});});
   return out;
 }
 function markText(s,words){   // 찾은 낱말에 표시
@@ -5306,6 +5635,7 @@ function bindEvents(){
   $("qQna").onclick=function(){openRefs("qna");};
   $("qTwin").onclick=function(){openRefs("twin");};
   $("qRef").onclick=function(){openRefs();};
+  $("qTl").onclick=function(){openTl(0);};bindTl();
   $("qMapN").textContent="여정, 지파, 왕국 "+mapGroups().reduce(function(n,g){return n+g.l.length;},0)+"장";
   $("qQnaN").textContent=QNA.length+"가지";$("qTwinN").textContent=TWINS.length+"쌍 나란히";
   $("getBtn").onclick=function(){afterBible=null;openDl();startDownload();};
