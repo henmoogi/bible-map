@@ -8,17 +8,17 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="성경 지도">
-<title>성경 지도 - 개역한글 성경과 지도</title>
+<meta name="apple-mobile-web-app-title" content="성경, 지도와 인물">
+<title>성경, 지도와 인물 - 개역한글 성경</title>
 <meta name="description" content="개역한글 성경을 읽으며 본문 속 지명을 누르면 지도를, 인물을 누르면 가계와 활동 시기를 볼 수 있는 웹앱. 설치와 가입이 없고 한 번 받으면 인터넷 없이도 열립니다.">
-<meta property="og:title" content="성경 지도">
+<meta property="og:title" content="성경, 지도와 인물">
 <meta property="og:description" content="지명을 누르면 지도, 이름을 누르면 어떤 사람인지. 교회에서 묻기 뭐했던 질문과 통치 구역 지도까지. 설치와 가입 없이 열립니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://henmoogi.github.io/bible-map/">
 <meta property="og:image" content="https://henmoogi.github.io/bible-map/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:site_name" content="성경 지도">
+<meta property="og:site_name" content="성경, 지도와 인물">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 /* 19판 모양: 옛 가죽 성경책. 색과 뜻은 시안/2026-12-31_옛성경책/DESIGN_NOTES.md. 크기와 간격은 18판(css18.css)에서 이어짐 */
@@ -82,7 +82,8 @@ body[data-view=home] #header{position:relative;display:block;height:calc(10rem +
 body[data-view=home] #header::before,body[data-view=home] #header::after{content:"";position:absolute;top:calc(9px + env(safe-area-inset-top));left:9px;right:9px;bottom:9px;height:auto;background:none;border:1.5px solid var(--tool);border-radius:5px;pointer-events:none;}
 body[data-view=home] #header::after{top:calc(13px + env(safe-area-inset-top));left:13px;right:13px;bottom:13px;border-width:1px;opacity:.6;border-radius:3px;}
 body[data-view=home] .cross{display:block;position:absolute;left:50%;top:calc(1.625rem + env(safe-area-inset-top));width:1.1875rem;height:1.6875rem;margin-left:-.59375rem;fill:var(--gold);}
-body[data-view=home] #hTitle{position:absolute;left:0;right:0;top:calc(4.25rem + env(safe-area-inset-top));padding:0;text-align:center;font-size:min(2.6875rem,13vw);letter-spacing:.1em;text-indent:.1em;}
+body[data-view=home] .back.hidden+#hTitle{padding-left:0;}
+body[data-view=home] #hTitle{position:absolute;left:0;right:0;top:calc(4.5rem + env(safe-area-inset-top));padding:0;text-align:center;font-size:min(2.4375rem,10.4vw);letter-spacing:.02em;text-indent:.02em;}
 body[data-view=home] .fbtn{position:absolute;right:20px;top:calc(20px + env(safe-area-inset-top));background:var(--leather);}
 #fontMenu{position:absolute;right:10px;top:calc(100% + 6px);z-index:22;width:min(22rem,calc(100vw - 20px));background:var(--card);color:var(--text);border:1.5px solid var(--ink);border-radius:7px;padding:8px 14px 12px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
 #fontMenu:not(.hidden){display:flex;flex-direction:column;}body[data-view=home] #fontMenu{top:calc(74px + env(safe-area-inset-top));}body[data-view=home] #fontMenu .fmB{order:-1;}
@@ -604,7 +605,7 @@ body.noScroll{overflow:hidden;}
   <div id="header">
     <svg class="cross" viewBox="0 0 20 28" aria-hidden="true"><path d="M8.300 1h3.400v7.300H19v3.400h-7.300V27H8.300V11.700H1V8.300h7.300z"/></svg>
     <button class="back hidden" id="backBtn" aria-label="위로"><svg class="i"><use href="#i-back"/></svg></button>
-    <div id="hTitle" role="heading" aria-level="1">성경 지도</div>
+    <div id="hTitle" role="heading" aria-level="1">성경, 지도와 인물</div>
     <button class="fbtn" id="fBtn" aria-haspopup="true" aria-expanded="false">글씨 크게</button>
     <div id="fontMenu" class="hidden" role="group" aria-label="글씨 크기">
       <div class="fmRow fmA"><span id="fmL1">성경 본문 글씨</span><button id="fMinus" aria-label="본문 글씨 작게"><svg class="i"><use href="#i-minus"/></svg></button><b id="fNow" aria-live="polite"></b><button id="fPlus" aria-label="본문 글씨 크게"><svg class="i"><use href="#i-plus"/></svg></button></div>
@@ -942,7 +943,7 @@ var BOOKS=[
 ];
 // 원본 저장소가 2026-09-24 파일 이름을 바꿔(ko_ko.json → ko_krv.json) 받기가 끊긴 적이 있어 고정 버전으로 받는다.
 // 공개할 때마다 바꾼다. 설정 맨 아래에 보여, 어느 판을 보고 있는지 알 수 있다.
-var APP_VER="2026-12-31 19판";
+var APP_VER="2026-12-31 19.1판";
 var HOME_URL="https://henmoogi.github.io/bible-map/";   // 주소 보내기에 쓴다
 var DATA_VER="df0860fe0921b5b899d1b554041900ab072cd4c4";
 var DATA_URLS=[
@@ -1131,7 +1132,7 @@ function show(view){
   state.view=view;document.body.setAttribute("data-view",view);
   closeMore();closeFont();clearSel();$("fBtn").textContent="글씨 크게";
   var back=$("backBtn");
-  if(view==="home"){$("homeView").classList.remove("hidden");$("hTitle").textContent="성경 지도";back.classList.add("hidden");renderBooks();}
+  if(view==="home"){$("homeView").classList.remove("hidden");$("hTitle").textContent="성경, 지도와 인물";back.classList.add("hidden");renderBooks();}
   if(view==="chapter"){$("chapterView").classList.remove("hidden");$("hTitle").textContent=BOOKS[state.book][0];back.classList.remove("hidden");renderChapters();}
   if(view==="reader"){$("readerView").classList.remove("hidden");$("hTitle").textContent=refStr(state.book,state.ch);back.classList.remove("hidden");renderVerses();}
   if(view==="search"){$("searchView").classList.remove("hidden");$("hTitle").textContent="찾기";back.classList.add("hidden");}
@@ -3645,7 +3646,7 @@ function bindMap(){
   $("mapClose").onclick=function(){dismiss(menuOpen()?"mapmenu":"map");};
   $("mapLink").onclick=function(){
     var m=mapFind(function(x){return x[0]===MV.mode;}),ch=MV.mode==="ch";
-    shareLink(m?m[3]:ch?KBS_CODE[state.book]+(state.ch+1):"maps","성경 지도 - "+(m?m[1]:ch?refStr(state.book,state.ch):"지도 모음"));
+    shareLink(m?m[3]:ch?KBS_CODE[state.book]+(state.ch+1):"maps","성경, 지도와 인물 - "+(m?m[1]:ch?refStr(state.book,state.ch):"지도 모음"));
   };
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&NAV[navAt].o)navBack();});
   window.addEventListener("resize",function(){if(!$("mapView").classList.contains("hidden")){mapSize();mapClamp();mapDraw();}});
@@ -5501,7 +5502,7 @@ function renderRefs(id){
       var body=item.querySelector(".refBody");
       if(!body.firstChild){
         body.innerHTML=nbDots(r.h)+(r.id?'<button class="rlink">'+ico("link")+'이 글 주소 보내기</button>':"");
-        if(r.id)body.querySelector(".rlink").onclick=function(){shareLink("read-"+r.id,"성경 지도 - "+r.t);};
+        if(r.id)body.querySelector(".rlink").onclick=function(){shareLink("read-"+r.id,"성경, 지도와 인물 - "+r.t);};
         if(r.id==="word")body.insertAdjacentHTML("afterbegin",'<input class="wFind" type="search" placeholder="낱말이나 뜻으로 찾기" aria-label="낱말 찾기"><div class="wRows">'+wordList("")+"</div>");
         if(r.id==="word")item.querySelector(".wFind").oninput=function(){item.querySelector(".wRows").innerHTML=wordList(this.value.trim());};
       }
@@ -5803,7 +5804,7 @@ function bindTl(){
   $("tlAll").onclick=function(){if($("tlView").classList.contains("all"))dismiss("tlall");else{if($("tlView").classList.contains("big"))tlBigShow(false);TL.top=$("tlRows").scrollTop;overlay("tlall");tlAllShow(true);}};
   $("tlBig").onclick=function(){if($("tlView").classList.contains("big"))dismiss("tlbig");else{TL.top=$("tlRows").scrollTop;overlay("tlbig");tlBigShow(true);}};
   $("tlMap").onclick=function(){if(getComputedStyle($("tlBig")).display!=="none"&&!$("tlView").classList.contains("big"))$("tlBig").onclick();};
-  $("tlLink").onclick=function(){var r=TL_ROWS[Math.max(0,TL.at)];shareLink(TL.at?r.link:"time","성경 지도 - 성경과 세계 연대표 "+r.y);};
+  $("tlLink").onclick=function(){var r=TL_ROWS[Math.max(0,TL.at)];shareLink(TL.at?r.link:"time","성경, 지도와 인물 - 성경과 세계 연대표 "+r.y);};
   $("tlJump").onclick=function(e){var c=e.target.dataset.c,r=$("tlRows"),q=c&&r.querySelector(".tlRow.on ."+c);if(q)r.scrollTop=c==="tlb"?r.querySelector(".tlRow.on").offsetTop:q.offsetTop-4;};
   $("tlBand").onclick=function(e){   // 누른 자리의 시대로
     var q=this.getBoundingClientRect(),i=tlAt(TLB.t0+(e.clientY-q.top-TLB.pt)/(TLB.h-TLB.pt-6)*(TLB.t1-TLB.t0));
@@ -6040,7 +6041,7 @@ function moveSort(a,b){a=a.split(":");b=b.split(":");return a[0]-b[0]||a[1]-b[1]
 function moveDay(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function moveText(){
   var m=moveMine(),L=["[성경 지도 옮기기 "+MOVE_VER+"]",moveDay()+" 북마크 "+m.nb+"개, 형광펜 "+m.nh+"개",
-    "옮길 기기에서 성경 지도 앱을 열고 설정 > 북마크·형광펜 옮기기 > 가져오기에 이 글 전체를 넣으세요."];
+    "옮길 기기에서 '성경, 지도와 인물' 앱을 열고 설정 > 북마크·형광펜 옮기기 > 가져오기에 이 글 전체를 넣으세요."];
   if(m.nb)L.push("[북마크] "+m.bk.map(function(x){return moveRef(keyOf(x.b,x.c,x.v))+(x.t>0?"/"+Math.floor(x.t).toString(36):"");}).join(" "));
   Object.keys(HL_KO).forEach(function(c){
     var ks=Object.keys(m.hl).filter(function(k){return m.hl[k]===c;}).sort(moveSort);
