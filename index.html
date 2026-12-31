@@ -34,6 +34,7 @@
   --sec:#2e2620; --secT:#8c1f26; --secS:#f5e4da; --secB:#a98746;
   --hl-yellow:#fdeea0; --hl-green:#d5ecc6; --hl-blue:#cfe3ee; --hl-pink:#f8d5dc;
   --nav:4.75rem; --tool-h:4.5rem;
+  --cov:10rem; --ttl:4.5rem; --pin:3.875rem;   /* 첫 화면 겉장의 높이, 그 안 제목의 자리, 내렸을 때 위에 남는 띠의 높이(다른 화면의 머리와 같음) */
 }
 body.dark{
   --bg:#1a1510; --card:#261f18; --text:#f3ead8; --sub:#c6b99f; --border:#43382a; --edge:#7d6d4c; --ink:#a8956a; --soft:#261f18; --vn:#d2ba80;
@@ -76,17 +77,22 @@ button:active,a:active{filter:brightness(.92);}
 #hTitle{flex:1;min-width:0;font-size:1.5625rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 -1px 0 rgba(0,0,0,.75);}
 .back.hidden+#hTitle{padding-left:12px;}
 .fbtn{height:2.75rem;padding:0 12px;border:1.5px solid var(--gold);border-radius:7px;font-size:1.0625rem;font-weight:700;flex-shrink:0;}
-/* 첫 화면은 겉장 한 장 */
+/* 첫 화면은 겉장 한 장. 내리면 아래쪽 띠만 위에 남고, 그때 body에 pin이 붙어 제목과 글씨 단추가 띠 안으로 들어온다(j1.py pinHome) */
 .cross{display:none;}
-body[data-view=home] #header{position:relative;display:block;height:calc(10rem + env(safe-area-inset-top));}
+body[data-view=home] #header{top:calc(var(--pin) - var(--cov));display:block;height:calc(var(--cov) + env(safe-area-inset-top));}
 body[data-view=home] #header::before,body[data-view=home] #header::after{content:"";position:absolute;top:calc(9px + env(safe-area-inset-top));left:9px;right:9px;bottom:9px;height:auto;background:none;border:1.5px solid var(--tool);border-radius:5px;pointer-events:none;}
 body[data-view=home] #header::after{top:calc(13px + env(safe-area-inset-top));left:13px;right:13px;bottom:13px;border-width:1px;opacity:.6;border-radius:3px;}
 body[data-view=home] .cross{display:block;position:absolute;left:50%;top:calc(1.625rem + env(safe-area-inset-top));width:1.1875rem;height:1.6875rem;margin-left:-.59375rem;fill:var(--gold);}
 body[data-view=home] .back.hidden+#hTitle{padding-left:0;}
-body[data-view=home] #hTitle{position:absolute;left:0;right:0;top:calc(4.5rem + env(safe-area-inset-top));padding:0;text-align:center;font-size:min(2.4375rem,10.4vw);letter-spacing:.02em;text-indent:.02em;}
+body[data-view=home] #hTitle{position:absolute;left:0;right:0;top:calc(var(--ttl) + env(safe-area-inset-top));padding:0;text-align:center;font-size:min(2.4375rem,10.4vw);letter-spacing:.02em;text-indent:.02em;}
 body[data-view=home] .fbtn{position:absolute;right:20px;top:calc(20px + env(safe-area-inset-top));background:var(--leather);}
 #fontMenu{position:absolute;right:10px;top:calc(100% + 6px);z-index:22;width:min(22rem,calc(100vw - 20px));background:var(--card);color:var(--text);border:1.5px solid var(--ink);border-radius:7px;padding:8px 14px 12px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
 #fontMenu:not(.hidden){display:flex;flex-direction:column;}body[data-view=home] #fontMenu{top:calc(74px + env(safe-area-inset-top));}body[data-view=home] #fontMenu .fmB{order:-1;}
+body[data-view=home].pin #header::before{display:none;}
+body[data-view=home].pin #header::after{top:auto;left:0;right:0;bottom:3px;height:1px;border:0;border-radius:0;background:var(--tool);opacity:1;}
+body[data-view=home].pin #hTitle{top:auto;bottom:0;left:16px;right:auto;line-height:var(--pin);font-size:min(1.5625rem,7.6vw);letter-spacing:0;text-indent:0;animation:pinIn .16s;}
+body[data-view=home].pin .fbtn{top:auto;bottom:calc((var(--pin) - 2.75rem)/2);right:12px;animation:pinIn .16s;}body[data-view=home].pin #fontMenu{top:calc(100% + 6px);}
+@keyframes pinIn{from{opacity:0;}}@media (prefers-reduced-motion:reduce){body.pin #header>*{animation:none!important;}}
 .fmRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;}.fmRow>span:first-child{flex:1;font-size:1.0625rem;font-weight:700;white-space:nowrap;}
 .fmRow>button{width:3.25rem;height:3rem;border:1.5px solid var(--ink);border-radius:7px;display:grid;place-items:center;font-size:1.125rem;}
 #fNow{min-width:2.25rem;text-align:center;font-size:1.25rem;}
@@ -136,8 +142,8 @@ body[data-view=home] .wrap{padding-right:0;padding-top:14px;}
 /* 줄 번호를 모두 정해 둔다. '이어서 읽기' 칸이 없는 첫날에도 반달이 네 칸 옆에서 시작한다 */
 #getCard{grid-row:1;}.contCard{grid-row:2;}#homeView>.quick{grid-row:3;}#homeView>.today{grid-row:4;}#homeView>.bookGrid{grid-row:5;}
 #homeView>.moons{grid-column:2;grid-row:3/span 3;align-self:stretch;z-index:3;}
-.moons>div{position:sticky;top:12px;display:flex;flex-direction:column;gap:22px;padding:4px 0 24px;}
-.moons button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:9.125rem;padding:0 7px 0 13px;border-radius:5rem 0 0 5rem/4.5625rem 0 0 4.5625rem;background:var(--leather);color:var(--gold);box-shadow:inset 3px 3px 5px rgba(0,0,0,.75),0 0 0 2.5px #e6d8b4;}
+.moons>div{position:sticky;top:calc(var(--pin) + 12px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:22px;padding:4px 0 24px;}
+.moons button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:min(9.125rem,calc((100vh - var(--nav) - var(--pin) - 4.25rem)/2));padding:0 7px 0 13px;border-radius:5rem 0 0 5rem/4.5625rem 0 0 4.5625rem;background:var(--leather);color:var(--gold);box-shadow:inset 3px 3px 5px rgba(0,0,0,.75),0 0 0 2.5px #e6d8b4;}
 body.dark .moons button{box-shadow:inset 3px 3px 5px rgba(0,0,0,.75),0 0 0 1.5px var(--edge);background:#0f0c09;}
 .moons b{font-size:min(1.375rem,6vw);line-height:1.25;}.moons small{font-size:min(1rem,4.6vw);font-weight:700;}
 .moons button.on,body.dark .moons button.on{background:var(--bg);color:var(--t-read);box-shadow:inset 2px 2px 4px rgba(90,60,20,.35),0 0 0 2.5px var(--edge);}body.dark .moons button.on{background:var(--c-read);color:var(--gold);}
@@ -244,7 +250,7 @@ button.psT::after{content:" 말뜻";color:var(--t-time);font-weight:700;font-siz
 #nav button{flex:1;max-width:180px;font-size:.9375rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
 #nav .i{width:1.6875rem;height:1.6875rem;}
 #nav button.on{background:var(--bg);color:var(--nav-on);border-radius:0 0 9px 9px;margin-bottom:7px;padding-top:7px;}
-@media (max-height:480px) and (orientation:landscape){:root{--nav:3rem;--tool-h:3.25rem;}#nav button{flex-direction:row;gap:8px;}#nav button.on{margin-bottom:4px;padding-top:4px;}body[data-view=home] #header{height:calc(7rem + env(safe-area-inset-top));}body[data-view=home] .cross{display:none;}body[data-view=home] #hTitle{top:calc(1.75rem + env(safe-area-inset-top));}.chTools>div>button,.chTools a{height:2.625rem;}#header,.bar{min-height:3rem;}.chSticky{top:3rem;}#mapView #mapBox{margin:0;border-width:0;outline:0;}}
+@media (max-height:480px) and (orientation:landscape){:root{--nav:3rem;--tool-h:3.25rem;--cov:7rem;--ttl:1.75rem;--pin:3rem;}#nav button{flex-direction:row;gap:8px;}#nav button.on{margin-bottom:4px;padding-top:4px;}body[data-view=home] .cross{display:none;}.chTools>div>button,.chTools a{height:2.625rem;}#header,.bar{min-height:3rem;}.chSticky{top:3rem;}#mapView #mapBox{margin:0;border-width:0;outline:0;}}
 
 /* 본문 받기, 설정, 옮기기 */
 #dlDim,#placeDim,#personDim,#capDim,#moveDim,#dim{position:fixed;inset:0;background:rgba(8,11,18,.6);z-index:50;}
@@ -943,7 +949,7 @@ var BOOKS=[
 ];
 // 원본 저장소가 2026-09-24 파일 이름을 바꿔(ko_ko.json → ko_krv.json) 받기가 끊긴 적이 있어 고정 버전으로 받는다.
 // 공개할 때마다 바꾼다. 설정 맨 아래에 보여, 어느 판을 보고 있는지 알 수 있다.
-var APP_VER="2026-12-31 19.1판";
+var APP_VER="2026-12-31 19.2판";
 var HOME_URL="https://henmoogi.github.io/bible-map/";   // 주소 보내기에 쓴다
 var DATA_VER="df0860fe0921b5b899d1b554041900ab072cd4c4";
 var DATA_URLS=[
@@ -1142,7 +1148,7 @@ function show(view){
     b.classList.toggle("on",b.dataset.nav===navMap[view]);
   });
   if($("hTitle").scrollWidth>$("hTitle").clientWidth)$("fBtn").textContent="글씨";   // 책 이름이 길면 짧게
-  window.scrollTo(0,0);shown=screenKey(screenNow(view));
+  window.scrollTo(0,0);shown=screenKey(screenNow(view));pinHome(true);
 }
 
 /* ================= 화면 기록(휴대폰 뒤로가기) =================
@@ -1220,7 +1226,7 @@ function navTo(n){
     if(s.v==="search"){state.q=s.q||"";state.who=s.who||"";}
     show(s.v);
     if(s.v==="search"){$("sInput").value=state.who?baseName(state.who):state.q;if(state.who)listWho(state.who);else doSearch();}
-    window.scrollTo(0,s.y||0);
+    window.scrollTo(0,s.y||0);pinHome();
   }
   if(e.o==="map")reopenMap(e);               // 지도와 자료실은 보던 그대로 다시 연다(다른 창은 되살리지 않음)
   if(/^ref/.test(e.o||""))reopenRefs(e);
@@ -1249,7 +1255,15 @@ function todayShow(step){
   var L=todayList(),d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);todayAt=step?todayAt+1:0;
   var x=L[(day+todayAt)%L.length];$("todayK").textContent=x[0];$("todayT").textContent=x[1];$("todayGo").onclick=x[2];$("todayGo").className="s-"+({"지도":"map","묻기 뭐한 질문":"ask","비슷하지만 다른 이야기":"twin"}[x[0]]||"shelf");
 }
-function showBooks(){window.scrollTo(0,$("bookGrid").getBoundingClientRect().top+window.scrollY-14);}   // 첫 화면의 겉장은 함께 올라간다
+function showBooks(){window.scrollTo(0,$("bookGrid").getBoundingClientRect().top+window.scrollY-homeBar()-14);}   // 위에 남는 띠 바로 아래로
+/* 첫 화면: 내리면 겉장이 얇은 띠로 줄어 위에 남는다(12-31 사용자 "틀고정이 되면 어떨까?", "얇은 띠로 남기는 걸로"). 큰 제목이 위에서 잘리기 시작할 때 띠 모양으로 바꾼다. 높이는 스타일의 --cov, --ttl, --pin */
+function homeBar(){var h=$("header");return h.offsetHeight+parseFloat(getComputedStyle(h).top);}
+function pinHome(again){
+  var h=$("header"),c=document.body.classList,f=$("fBtn"),R=getComputedStyle(document.documentElement),on=state.view==="home"&&h.getBoundingClientRect().top<4-parseFloat(R.getPropertyValue("--ttl"))*parseFloat(R.fontSize);
+  if(on===c.contains("pin")&&!(again===true&&state.view==="home"))return;
+  c.toggle("pin",on);if(state.view!=="home")return;
+  f.textContent="글씨 크게";if(on&&$("hTitle").getBoundingClientRect().right+8>f.getBoundingClientRect().left)f.textContent="글씨";   // 좁은 화면에서 글씨를 키웠을 때
+}
 function pickTab(k){state.tab=k;["tabOT","tabNT"].forEach(function(id,i){$(id).classList.toggle("on",i===k);$(id).setAttribute("aria-pressed",i===k);});renderBooks();showBooks();}
 /* '지도 모음' 칸의 작은 지도: 앱의 지도 바탕에서 아브라함이 온 길 언저리를 그린다. 색은 지도 화면과 같다 */
 function plateDraw(){
@@ -6208,7 +6222,7 @@ function changeFont(d){store("font2",Math.min(FONT_MAX,Math.max(FONT_MIN,fontNow
 function applyUi(){   // 화면 글씨: 모든 크기가 rem이라 뿌리 글씨만 바꾼다
   var u=load("ui","1");document.documentElement.className=u==="1"?"":"u"+u;segSet("uiSel",u);segSet("uiSel2",u);
   if(MV.w&&!$("mapView").classList.contains("hidden")){mapSize();mapDraw();}
-  if(state.view==="home")requestAnimationFrame(plateDraw);
+  if(state.view==="home"){requestAnimationFrame(plateDraw);pinHome(true);}
 }
 function closeFont(){$("fontMenu").classList.add("hidden");$("fBtn").setAttribute("aria-expanded","false");}
 function applyTheme(){
@@ -6250,7 +6264,7 @@ function resetData(){
 /* ================= 초기화 ================= */
 function bindEvents(){
   $("tabOT").onclick=function(){pickTab(0);};$("tabNT").onclick=function(){pickTab(1);};
-  window.addEventListener("resize",function(){if(state.view==="home")plateDraw();});
+  window.addEventListener("resize",function(){if(state.view==="home"){plateDraw();pinHome(true);}});window.addEventListener("scroll",pinHome,{passive:true});
   $("backBtn").onclick=goUp;
   window.addEventListener("popstate",navPop);
   $("prevCh").onclick=function(){moveCh(-1);};
