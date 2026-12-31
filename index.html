@@ -88,7 +88,8 @@ body[data-view=home] #hTitle{position:absolute;left:0;right:0;top:calc(var(--ttl
 body[data-view=home] .fbtn{position:absolute;right:20px;top:calc(20px + env(safe-area-inset-top));background:var(--leather);}
 #fontMenu{position:absolute;right:10px;top:calc(100% + 6px);z-index:22;width:min(22rem,calc(100vw - 20px));background:var(--card);color:var(--text);border:1.5px solid var(--ink);border-radius:7px;padding:8px 14px 12px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
 #fontMenu:not(.hidden){display:flex;flex-direction:column;}body[data-view=home] #fontMenu{top:calc(74px + env(safe-area-inset-top));}body[data-view=home] #fontMenu .fmB{order:-1;}
-body[data-view=home].pin #header::before{display:none;}
+body[data-view=home].pin #header{top:0;height:calc(var(--pin) + env(safe-area-inset-top));margin-bottom:calc(var(--cov) - var(--pin));}   /* 띠의 높이는 어디서 멈춰도 같다. 줄어든 만큼은 여백으로 두어 아래 내용이 움직이지 않는다 */
+body[data-view=home].pin #header::before,body[data-view=home].pin .cross{display:none;}
 body[data-view=home].pin #header::after{top:auto;left:0;right:0;bottom:3px;height:1px;border:0;border-radius:0;background:var(--tool);opacity:1;}
 body[data-view=home].pin #hTitle{top:auto;bottom:0;left:16px;right:auto;line-height:var(--pin);font-size:min(1.5625rem,7.6vw);letter-spacing:0;text-indent:0;animation:pinIn .16s;}
 body[data-view=home].pin .fbtn{top:auto;bottom:calc((var(--pin) - 2.75rem)/2);right:12px;animation:pinIn .16s;}body[data-view=home].pin #fontMenu{top:calc(100% + 6px);}
@@ -117,7 +118,7 @@ body[data-view=home] .wrap{padding-right:0;padding-top:14px;}
 #getCard p{margin:0 0 14px;font-size:1.125rem;line-height:1.6;word-break:keep-all;}
 #getCard button{width:100%;min-height:3.5rem;padding:8px 10px;border-radius:7px;background:var(--gold);color:var(--leather);word-break:keep-all;}#getBtn b{display:block;font-size:1.3125rem;}#getBtn small{display:block;font-size:1rem;}
 .contCard{position:relative;margin-bottom:15px;}
-.contCard .ribbon{position:absolute;left:20px;top:-14px;bottom:-9px;width:24px;}
+.contCard .ribbon{position:absolute;left:20px;top:-4rem;bottom:-9px;width:24px;}
 #contGo{width:100%;min-height:5.5rem;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--card);border:1.5px solid var(--edge);border-radius:8px;padding:12px 14px 12px 66px;font-size:1.25rem;}
 #contGo .t1{display:block;font-size:1.0625rem;font-weight:700;color:var(--t-read);}#contGo .t2{display:block;font-size:1.75rem;font-weight:900;line-height:1.25;word-break:keep-all;}#contGo>.i{color:var(--t-read);}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px;}
@@ -135,6 +136,8 @@ body[data-view=home] .wrap{padding-right:0;padding-top:14px;}
 #todayGo{flex:1;min-width:0;text-align:left;background:var(--card);border:1.5px solid var(--edge);border-radius:8px;padding:8px 12px 10px;min-height:4.25rem;}
 #todayGo small{display:block;font-size:1rem;font-weight:700;color:var(--secT);}#todayGo b{display:block;font-size:1.1875rem;line-height:1.38;word-break:keep-all;overflow-wrap:anywhere;}
 #todayNext{width:3.5rem;flex-shrink:0;background:var(--card);border:1.5px solid var(--edge);border-radius:8px;font-size:1.125rem;}
+/* 신약은 27권이라 짧다. 구약만큼(--room, j1.py bookRoom) 자리를 두어 구약과 신약을 바꿔 눌러도 화면이 같은 자리에 멈춘다 */
+#bookGrid{align-content:start;min-height:min(var(--room,0px),calc(100vh - var(--pin) - var(--nav) - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));}
 .bookGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.375rem,1fr));gap:8px;}
 .bookGrid button{background:var(--card);border:1.5px solid var(--edge);border-radius:8px;padding:9px 2px;min-height:4rem;font-size:1.0625rem;font-weight:700;line-height:1.25;word-break:keep-all;}
 .bookGrid .ch{display:block;font-size:.9375rem;color:var(--sub);font-weight:400;margin-top:1px;}
@@ -949,7 +952,7 @@ var BOOKS=[
 ];
 // 원본 저장소가 2026-09-24 파일 이름을 바꿔(ko_ko.json → ko_krv.json) 받기가 끊긴 적이 있어 고정 버전으로 받는다.
 // 공개할 때마다 바꾼다. 설정 맨 아래에 보여, 어느 판을 보고 있는지 알 수 있다.
-var APP_VER="2026-12-31 19.2판";
+var APP_VER="2026-12-31 19.3판";
 var HOME_URL="https://henmoogi.github.io/bible-map/";   // 주소 보내기에 쓴다
 var DATA_VER="df0860fe0921b5b899d1b554041900ab072cd4c4";
 var DATA_URLS=[
@@ -1257,9 +1260,10 @@ function todayShow(step){
 }
 function showBooks(){window.scrollTo(0,$("bookGrid").getBoundingClientRect().top+window.scrollY-homeBar()-14);}   // 위에 남는 띠 바로 아래로
 /* 첫 화면: 내리면 겉장이 얇은 띠로 줄어 위에 남는다(12-31 사용자 "틀고정이 되면 어떨까?", "얇은 띠로 남기는 걸로"). 큰 제목이 위에서 잘리기 시작할 때 띠 모양으로 바꾼다. 높이는 스타일의 --cov, --ttl, --pin */
-function homeBar(){var h=$("header");return h.offsetHeight+parseFloat(getComputedStyle(h).top);}
+function homePx(n){var R=getComputedStyle(document.documentElement);return parseFloat(R.getPropertyValue(n))*parseFloat(R.fontSize);}
+function homeBar(){return $("header").getBoundingClientRect().height-(document.body.classList.contains("pin")?0:homePx("--cov")-homePx("--pin"));}
 function pinHome(again){
-  var h=$("header"),c=document.body.classList,f=$("fBtn"),R=getComputedStyle(document.documentElement),on=state.view==="home"&&h.getBoundingClientRect().top<4-parseFloat(R.getPropertyValue("--ttl"))*parseFloat(R.fontSize);
+  var c=document.body.classList,f=$("fBtn"),on=state.view==="home"&&window.scrollY>homePx("--ttl")-4;
   if(on===c.contains("pin")&&!(again===true&&state.view==="home"))return;
   c.toggle("pin",on);if(state.view!=="home")return;
   f.textContent="글씨 크게";if(on&&$("hTitle").getBoundingClientRect().right+8>f.getBoundingClientRect().left)f.textContent="글씨";   // 좁은 화면에서 글씨를 키웠을 때
@@ -1279,15 +1283,21 @@ function plateDraw(){
   ctx.beginPath();L.forEach(function(p,i){ctx[i?"lineTo":"moveTo"](p[0],p[1]);});ctx.lineWidth=2.4;ctx.strokeStyle=col("route");ctx.stroke();
   L.forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],3.6,0,7);ctx.fillStyle=col("route");ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle=col("halo");ctx.stroke();});
 }
-function renderBooks(){
-  var g=$("bookGrid");g.innerHTML="";
-  var from=state.tab===0?0:39, to=state.tab===0?39:66;
-  for(var i=from;i<to;i++){(function(i){
+function bookRoom(){   // 구약 39권을 늘어놓았을 때의 높이를 재어 둔다(css의 --room). 화면 크기나 글씨가 바뀌면 다시
+  var g=$("bookGrid"),c=g.cloneNode(false);if(!g.clientWidth)return;
+  c.removeAttribute("id");c.style.cssText="position:absolute;visibility:hidden;width:"+g.clientWidth+"px";bookBtns(c,0);
+  g.parentNode.appendChild(c);g.style.setProperty("--room",c.offsetHeight+"px");g.parentNode.removeChild(c);
+}
+function bookBtns(g,k){
+  for(var i=k?39:0,to=k?66:39;i<to;i++){(function(i){
     var b=document.createElement("button");
     b.innerHTML=esc(BOOKS[i][0]).replace(/(애가|[전후일이삼]서)$/,'<wbr>$1')+'<span class="ch">'+BOOKS[i][2]+"장</span>";
     b.onclick=function(){state.book=i;go("chapter");};
     g.appendChild(b);
   })(i);}
+}
+function renderBooks(){
+  bookRoom();$("bookGrid").innerHTML="";bookBtns($("bookGrid"),state.tab);
   $("getCard").classList.toggle("hidden",!!BIBLE);requestAnimationFrame(plateDraw);
   var pos=load("pos",null);
   if(pos&&BIBLE){
@@ -6222,7 +6232,7 @@ function changeFont(d){store("font2",Math.min(FONT_MAX,Math.max(FONT_MIN,fontNow
 function applyUi(){   // 화면 글씨: 모든 크기가 rem이라 뿌리 글씨만 바꾼다
   var u=load("ui","1");document.documentElement.className=u==="1"?"":"u"+u;segSet("uiSel",u);segSet("uiSel2",u);
   if(MV.w&&!$("mapView").classList.contains("hidden")){mapSize();mapDraw();}
-  if(state.view==="home"){requestAnimationFrame(plateDraw);pinHome(true);}
+  if(state.view==="home"){requestAnimationFrame(plateDraw);bookRoom();pinHome(true);}
 }
 function closeFont(){$("fontMenu").classList.add("hidden");$("fBtn").setAttribute("aria-expanded","false");}
 function applyTheme(){
@@ -6264,7 +6274,7 @@ function resetData(){
 /* ================= 초기화 ================= */
 function bindEvents(){
   $("tabOT").onclick=function(){pickTab(0);};$("tabNT").onclick=function(){pickTab(1);};
-  window.addEventListener("resize",function(){if(state.view==="home"){plateDraw();pinHome(true);}});window.addEventListener("scroll",pinHome,{passive:true});
+  window.addEventListener("resize",function(){if(state.view==="home"){plateDraw();bookRoom();pinHome(true);}});window.addEventListener("scroll",pinHome,{passive:true});
   $("backBtn").onclick=goUp;
   window.addEventListener("popstate",navPop);
   $("prevCh").onclick=function(){moveCh(-1);};
